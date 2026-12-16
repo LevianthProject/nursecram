@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NurseCram — Duolingo-Style Nursing Exam Prep (Complete 9-Unit Edition)</title>
+<style>
+  :root {
+    --bg: #f7f8fa;
+    --card: #ffffff;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --green: #58cc02;
+    --green-dark: #46a302;
+    --blue: #1cb0f6;
+    --blue-dark: #1899d6;
+    --red: #ff4b4b;
+    --red-dark: #d93838;
+    --amber: #ff9600;
+    --purple: #ce82ff;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 64px;
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(255,255,255,0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 2px solid var(--border);
+    padding: 10px 16px;
+  }
+  .nav-wrap {
+    max-width: 820px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 900;
+    font-size: 1.15rem;
+    color: var(--green-dark);
+    letter-spacing: -0.3px;
+  }
+  .brand-badge {
+    background: var(--green);
+    color: #fff;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+    box-shadow: 0 3px 0 var(--green-dark);
+  }
+  .tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    border: 2px solid var(--border);
+    background: #fff;
+    color: var(--muted);
+    font-weight: 800;
+    font-size: 0.84rem;
+    padding: 7px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .tab-btn:hover { border-color: #cbd5e1; color: var(--text); }
+  .tab-btn.active {
+    background: #eaf8ff;
+    border-color: var(--blue);
+    color: var(--blue-dark);
+  }
+  .stats-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .stat-pill {
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .save-pill {
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .save-pill:hover { border-color: var(--green); }
+  .save-pill.flash {
+    background: #ecfdf5;
+    border-color: var(--green);
+    color: var(--green-dark);
+  }
+  main {
+    max-width: 760px;
+    margin: 22px auto 0;
+    padding: 0 16px;
+  }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Unit Cards */
+  .unit-card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 22px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 0 #e5e7eb;
+  }
+  .unit-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .unit-badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 900;
+    letter-spacing: 0.4px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+  .unit-title {
+    font-size: 1.18rem;
+    font-weight: 900;
+    color: var(--text);
+  }
+  .unit-sub {
+    font-size: 0.88rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .cheat-btn {
+    background: #f8fafc;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 7px 12px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--text);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .cheat-btn:hover { background: #f1f5f9; border-color: #cbd5e1; }
+
+  /* Step Path */
+  .step-path {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .step-node {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 16px;
+    border-radius: 16px;
+    border: 2px solid var(--border);
+    background: #fff;
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.15s ease;
+  }
+  .step-node:hover { transform: translateY(-2px); border-color: var(--blue); }
+  .step-node.done {
+    background: #f4fce8;
+    border-color: #b7eb8f;
+  }
+  .step-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .step-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    font-weight: 900;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .step-name {
+    font-weight: 800;
+    font-size: 0.96rem;
+  }
+  .step-status {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--muted);
+  }
+  .step-node.done .step-status { color: var(--green-dark); }
+
+  /* Controls & Filters */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  select, input[type="text"] {
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 9px 12px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    background: #fff;
+    color: var(--text);
+  }
+  .btn {
+    border: 2px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    font-weight: 800;
+    font-size: 0.86rem;
+    padding: 9px 15px;
+    border-radius: 14px;
+    cursor: pointer;
+    box-shadow: 0 3px 0 var(--border);
+    transition: all 0.1s ease;
+  }
+  .btn:active { transform: translateY(2px); box-shadow: none; }
+  .btn-primary {
+    background: var(--green);
+    border-color: var(--green-dark);
+    color: #fff;
+    box-shadow: 0 3px 0 var(--green-dark);
+  }
+  .btn-blue {
+    background: var(--blue);
+    border-color: var(--blue-dark);
+    color: #fff;
+    box-shadow: 0 3px 0 var(--blue-dark);
+  }
+  .btn-danger {
+    background: #fff5f5;
+    border-color: var(--red);
+    color: var(--red-dark);
+    box-shadow: 0 3px 0 #fecaca;
+  }
+
+  /* Flashcards */
+  .flashcard {
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 24px;
+    min-height: 250px;
+    padding: 28px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #e5e7eb;
+    margin-bottom: 16px;
+    transition: border-color 0.15s ease;
+  }
+  .flashcard:hover { border-color: var(--blue); }
+  .flashcard.flipped {
+    background: #f0f9ff;
+    border-color: var(--blue);
+  }
+  .fc-tag {
+    font-size: 0.76rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: var(--blue-dark);
+    letter-spacing: 0.4px;
+  }
+  .fc-body {
+    font-size: 1.15rem;
+    font-weight: 800;
+    margin: 18px 0;
+    color: var(--text);
+  }
+  .fc-hint {
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .fc-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: space-between;
+  }
+
+  /* Quiz */
+  .quiz-box {
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 24px;
+    padding: 24px;
+    box-shadow: 0 5px 0 #e5e7eb;
+  }
+  .quiz-q {
+    font-size: 1.05rem;
+    font-weight: 800;
+    margin: 12px 0 18px;
+  }
+  .opt-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .opt-btn {
+    text-align: left;
+    padding: 13px 16px;
+    border-radius: 14px;
+    border: 2px solid var(--border);
+    background: #fff;
+    font-weight: 700;
+    font-size: 0.92rem;
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--blue); background: #f8fafc; }
+  .opt-btn.correct { background: #ecfdf5; border-color: var(--green); color: #065f46; }
+  .opt-btn.wrong { background: #fef2f2; border-color: var(--red); color: #991b1b; }
+  .rationale-box {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .rationale-box.ok { background: #ecfdf5; border: 2px solid #a7f3d0; color: #065f46; }
+  .rationale-box.no { background: #fef2f2; border: 2px solid #fecaca; color: #991b1b; }
+
+  /* Match Game */
+  .round-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .match-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  @media (max-width: 600px) {
+    .match-grid { grid-template-columns: 1fr; }
+  }
+  .match-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .match-tile {
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 2px solid var(--border);
+    background: #fff;
+    font-weight: 800;
+    font-size: 0.86rem;
+    cursor: pointer;
+    text-align: left;
+    box-shadow: 0 3px 0 var(--border);
+  }
+  .match-tile.selected { border-color: var(--blue); background: #eaf8ff; color: var(--blue-dark); }
+  .match-tile.matched { border-color: var(--green); background: #f4fce8; color: var(--green-dark); opacity: 0.65; cursor: default; }
+  .match-tile.wrong { border-color: var(--red); background: #fef2f2; }
+
+  /* Sources Tab */
+  .source-card {
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 18px;
+    padding: 16px 18px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .source-card.viewed { border-color: #b7eb8f; background: #fafdf7; }
+  .source-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 60;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: #fff;
+    border-radius: 24px;
+    max-width: 680px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 24px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+  }
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .close-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    background: #fff;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  .slide-bullets {
+    margin: 14px 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 0.94rem;
+  }
+  .reveal-box {
+    background: #fffbeb;
+    border: 2px dashed #f59e0b;
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin: 14px 0;
+    font-size: 0.88rem;
+  }
+  .embed-frame {
+    width: 100%;
+    height: 380px;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    margin-top: 12px;
+    background: #000;
+  }
+  pre.source-text {
+    white-space: pre-wrap;
+    font-family: inherit;
+    font-size: 0.9rem;
+    background: #f8fafc;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    margin-top: 12px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav-wrap">
+    <div class="brand">
+      <span class="brand-badge">🩺</span>
+      <span>NurseCram</span>
+    </div>
+    <nav class="tabs" id="mainTabs">
+      <button class="tab-btn active" data-tab="learn">Learn</button>
+      <button class="tab-btn" data-tab="cards">Cards</button>
+      <button class="tab-btn" data-tab="quiz">Quiz</button>
+      <button class="tab-btn" data-tab="match">Match</button>
+      <button class="tab-btn" data-tab="sources">Sources</button>
+    </nav>
+    <div class="stats-bar">
+      <span class="stat-pill" id="xpBadge">⚡ 0 XP</span>
+      <span class="stat-pill" id="masteryBadge">🎯 0%</span>
+      <button class="stat-pill save-pill" id="saveStatusBtn" title="Manage Browser Save State">💾 Saved</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- LEARN VIEW -->
+  <section id="view-learn" class="view active"></section>
+
+  <!-- CARDS VIEW -->
+  <section id="view-cards" class="view">
+    <div class="toolbar">
+      <select id="fcFilter"></select>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span id="fcCounter" style="font-weight:800;font-size:0.86rem;color:var(--muted);">1 / 1</span>
+        <button class="btn" id="fcShuffleBtn">🔀 Shuffle</button>
+      </div>
+    </div>
+    <div class="flashcard" id="flashcardBox">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="fc-tag" id="fcCat">Category</span>
+        <span class="fc-tag" id="fcMasteredTag"></span>
+      </div>
+      <div class="fc-body" id="fcText">Question</div>
+      <div class="fc-hint" id="fcHint">Tap card or press Space to flip ↻</div>
+    </div>
+    <div class="fc-actions">
+      <div style="display:flex;gap:8px;">
+        <button class="btn" id="fcPrevBtn">← Prev</button>
+        <button class="btn" id="fcFlipBtn">Flip</button>
+        <button class="btn" id="fcNextBtn">Next →</button>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn" id="fcReviewBtn">↺ Review Again</button>
+        <button class="btn btn-primary" id="fcGotItBtn">✓ Got It! (+5 XP)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUIZ VIEW -->
+  <section id="view-quiz" class="view">
+    <div class="toolbar">
+      <select id="quizFilter"></select>
+      <span id="quizScoreTag" style="font-weight:900;font-size:0.88rem;color:var(--green-dark);">Score: 0 / 0</span>
+    </div>
+    <div class="quiz-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="fc-tag" id="quizUnitTag">Unit</span>
+        <span class="fc-tag" id="quizCounter">Case 1 / 1</span>
+      </div>
+      <div class="quiz-q" id="quizQuestion">Question text</div>
+      <div class="opt-list" id="quizOptions"></div>
+      <div id="quizRationale" style="display:none;"></div>
+      <div style="display:flex;justify-content:space-between;margin-top:18px;">
+        <button class="btn" id="quizPrevBtn">← Previous</button>
+        <button class="btn btn-blue" id="quizNextBtn">Next Case →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MATCH VIEW -->
+  <section id="view-match" class="view">
+    <div class="round-pills" id="matchRoundsBar"></div>
+    <div class="toolbar">
+      <span style="font-weight:800;font-size:0.9rem;color:var(--muted);">Tap a left concept, then its matching clinical pearl</span>
+      <span id="matchProgress" style="font-weight:900;color:var(--green-dark);">0 / 6 Matched</span>
+    </div>
+    <div class="match-grid">
+      <div class="match-col" id="matchLeftCol"></div>
+      <div class="match-col" id="matchRightCol"></div>
+    </div>
+  </section>
+
+  <!-- SOURCES VIEW -->
+  <section id="view-sources" class="view">
+    <div class="toolbar">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn btn-blue src-filter active" data-stype="all">All 15 Sources</button>
+        <button class="btn src-filter" data-stype="video">🎥 Videos (3)</button>
+        <button class="btn src-filter" data-stype="drive_pdf">📄 Drive PDFs (3)</button>
+        <button class="btn src-filter" data-stype="pdf">📚 Handouts (9)</button>
+      </div>
+      <input type="text" id="sourceSearch" placeholder="Search original files..." />
+    </div>
+    <div id="sourcesList"></div>
+  </section>
+</main>
+
+<!-- STEP LESSON MODAL -->
+<div class="modal-backdrop" id="stepModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <span class="fc-tag" id="smBadge">Step</span>
+      <button class="close-btn" id="closeStepModal">✕</button>
+    </div>
+    <h2 id="smTitle" style="font-size:1.2rem;font-weight:900;">Title</h2>
+    <div id="smBody"></div>
+  </div>
+</div>
+
+<!-- CHEAT SHEET MODAL -->
+<div class="modal-backdrop" id="cheatModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <span class="fc-tag">⚡ Quick High-Yield Cheat Sheet</span>
+      <button class="close-btn" id="closeCheatModal">✕</button>
+    </div>
+    <h2 id="cmTitle" style="font-size:1.18rem;font-weight:900;margin-bottom:12px;">Unit</h2>
+    <ul class="slide-bullets" id="cmList"></ul>
+    <button class="btn btn-primary" id="cmDoneBtn" style="width:100%;margin-top:16px;">Got It — Back to Path</button>
+  </div>
+</div>
+
+<!-- SOURCE READER / PLAYER MODAL -->
+<div class="modal-backdrop" id="sourceModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <span class="fc-tag" id="srcModalBadge">Original Source</span>
+      <button class="close-btn" id="closeSourceModal">✕</button>
+    </div>
+    <h2 id="srcModalTitle" style="font-size:1.12rem;font-weight:900;">File</h2>
+    <div id="srcModalActions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;"></div>
+    <div id="srcModalBody"></div>
+  </div>
+</div>
+
+<!-- SAVE STATE MANAGER MODAL -->
+<div class="modal-backdrop" id="saveModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <span class="fc-tag">💾 Browser-Only Save State</span>
+      <button class="close-btn" id="closeSaveModal">✕</button>
+    </div>
+    <h2 style="font-size:1.15rem;font-weight:900;">Your Progress is Saved Automatically</h2>
+    <p style="font-size:0.88rem;color:var(--muted);margin-top:4px;">
+      Stored locally in your browser (localStorage + IndexedDB mirror) — no account or internet required.
+    </p>
+    <div id="saveStatsSummary" style="background:#f8fafc;border:2px solid var(--border);border-radius:14px;padding:14px;margin:14px 0;font-size:0.88rem;font-weight:700;"></div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;">
+      <button class="btn btn-blue" id="exportSaveBtn">⬇️ Export Backup (.json)</button>
+      <label class="btn" style="cursor:pointer;">
+        ⬆️ Import Backup (.json)
+        <input type="file" id="importSaveInput" accept=".json" style="display:none;" />
+      </label>
+      <button class="btn btn-danger" id="resetSaveBtn">🗑️ Reset Progress</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA = {"units": [{"id": "u1", "number": 1, "badge": "★ LAST SUBJECT • HIGH-YIELD", "accent": "#58CC02", "accentDark": "#46A302", "title": "Carmencita Abaquin — PREPARE ME Theory", "subtitle": "Holistic Palliative Care & Quality of Life in Advanced Cancer", "cheatSheet": ["<strong>Theorist Profile:</strong> Dr. Carmencita Matias-Abaquin (UP-PGH 1962, BSN '69, MSN '75, PhD '00; 35 yrs UP Manila faculty; PRBON Chair 2006–2016; Oncology Nursing subspecialty).", "<strong>Core Goal:</strong> Improve Quality of Life (QoL), preserve dignity, and foster inner serenity in advanced/terminally ill cancer patients when cure is no longer possible (hospital, home, or hospice).", "<strong>Salibongcogon Study:</strong> Applying PREPARE ME on colon cancer patients improved physical condition, emotional well-being, acceptance of procedures, and daily functioning.", "<strong>PREPARE ME Acronym:</strong> <b>P</b>resence • <b>R</b>eminisce Therapy • <b>P</b>rayer • <b>R</b>elaxation-Breathing • <b>M</b>editation • <b>V</b>alues Clarification.", "<strong>Metaparadigm Pearl:</strong> Nursing = facilitator of peaceful acceptance, instrumental in <em>'birthing them in external life'</em> (Octaviano & Balita, 2008). Health = Quality of Life (not cure)."], "steps": [{"id": "u1-s1", "icon": "🌟", "title": "Step 1: Theorist & Core Purpose", "slides": [{"badge": "Filipino Theorist • Oncology", "title": "Who is Dr. Carmencita Matias-Abaquin?", "bullets": ["<strong>Education:</strong> UP-PGH School of Nursing (1962); BSN (1969), MSN (1975), PhD (2000) at University of the Philippines.", "<strong>Leadership:</strong> UP Manila College of Nursing faculty for <strong>35 years</strong>; Chairperson of the <strong>PRBON (2006–2016)</strong> who spearheaded National Nursing Care Competencies.", "<strong>Core Premise:</strong> Non-pharmacologic, non-surgical holistic nursing framework for <strong>advanced progressive cancer</strong> patients—shifting focus from cure to <strong>Quality of Life (QoL)</strong>, dignity, and inner serenity."], "revealLabel": "Tap to reveal Salibongcogon Study Finding", "revealText": "Khimberly J. Salibongcogon demonstrated that applying PREPARE ME to colon cancer patients improved physical condition, emotional well-being, acceptance of procedures, and ability to perform daily activities."}], "question": "A patient with stage IV metastatic colon cancer is admitted to hospice because curative treatment is no longer effective. Based on Abaquin's PREPARE ME Theory, what is the primary goal of nursing care?", "options": ["Improve Quality of Life, preserve dignity, and facilitate inner serenity", "Aggressively prolong life through invasive surgical and pharmacologic cure", "Focus exclusively on physical symptom checklists while avoiding end-of-life discussions"], "answer": 0, "rationale": "Abaquin's PREPARE ME Theory provides non-pharmacologic, non-surgical holistic care aimed at enriching Quality of Life (QoL), preserving dignity, and fostering peaceful acceptance when disease can no longer be cured."}, {"id": "u1-s2", "icon": "🕊️", "title": "Step 2: The 6 PREPARE ME Interventions", "slides": [{"badge": "6 Holistic Pillars", "title": "Decoding PREPARE ME", "bullets": ["<strong>1. Presence:</strong> Being with the patient in times of need using therapeutic communication, active listening, and touch.", "<strong>2. Reminisce Therapy:</strong> Recalling past experiences, feelings, and thoughts to facilitate adaptation to present illness.", "<strong>3. Prayer:</strong> Communicating with God/higher power to offer comfort, hope, peace, and spiritual connection.", "<strong>4. Relaxation-Breathing:</strong> Techniques to elicit relaxation and reduce pain, muscle tension, and anxiety.", "<strong>5. Meditation:</strong> Focusing on an image or thought (often with music) to alter awareness, foster inner sight, and connect with God.", "<strong>6. Values Clarification:</strong> Helping clarify personal health/illness values to aid decision-making, acceptance, and internal consistency between actions and feelings."], "revealLabel": "Tap to reveal Exam Trap: Relaxation vs Meditation", "revealText": "Relaxation-Breathing targets physical/emotional symptoms (pain, muscle tension, anxiety), whereas Meditation alters awareness via focus on an image/thought (with music) to foster inner sight and connection with God."}], "question": "A nurse guides a terminally ill cancer patient to focus quietly on a peaceful mental image while listening to soft instrumental music to foster inner sight and spiritual connection. Which PREPARE ME component is being applied?", "options": ["Meditation", "Reminisce Therapy", "Values Clarification"], "answer": 0, "rationale": "Meditation alters the patient's level of awareness by focusing on an image or thought (often using music) to accommodate inner sight and establish connection with God."}, {"id": "u1-s3", "icon": "🧭", "title": "Step 3: 4 Nursing Metaparadigms", "slides": [{"badge": "Metaparadigm Definitions", "title": "Person, Environment, Health & Nursing", "bullets": ["<strong>Person:</strong> Advanced-stage cancer patient viewed as a holistic being (physical, psychological, social, religious, environmental, spiritual, and level of independence).", "<strong>Environment:</strong> Any setting chosen by the patient (home, hospital, or hospice) integrated with social support.", "<strong>Health:</strong> Defined as <strong>Quality of Life</strong> (integrity of body, mind, and spirit + internal serenity) rather than a curative state.", "<strong>Nursing:</strong> Facilitator of peaceful acceptance; instrumental in <em>'birthing them in external life'</em> (Octaviano & Balita, 2008)."], "revealLabel": "Tap to reveal Setting Flexibility Rule", "revealText": "PREPARE ME interventions are not restricted to hospital wards—they can be delivered at home, in hospitals, or in hospice facilities depending on the patient's choice."}], "question": "In Carmencita Abaquin's nursing metaparadigm, how is 'Health' conceptualized for patients with advanced progressive cancer?", "options": ["Quality of Life and maintaining integrity of body, mind, and spirit when life cannot be prolonged", "Complete eradication of malignant cells and normalization of tumor markers", "Strict adherence to hospital confinement and curative chemotherapy protocols"], "answer": 0, "rationale": "Abaquin defines Health around Quality of Life—enriching life and maintaining integrity of body, mind, and spirit with inner serenity when cure is no longer possible."}]}, {"id": "u2", "number": 2, "badge": "FILIPINO THEORISTS", "accent": "#1CB0F6", "accentDark": "#1899D6", "title": "Locsin, Agravante & Kuan", "subtitle": "High-Tech Caring, Servant Leadership & Graceful Aging", "cheatSheet": ["<strong>Rozzano Locsin (TCCN):</strong> Middle-range theory. Technological competence is an expression of caring. Quote: <em>'Competency without compassion is brutal and compassion without competency is irresponsible.'</em> Process: Knowing → Mutual Designing → Participative Engaging → Verifying Knowledge.", "<strong>Sr. Carolina Agravante (CASAGRA):</strong> Practice theory (2002). Psycho-spiritual model: (1) Servant-Leader Spirituality (retreat contemplating Jesus), (2) Self-Mastery via <strong>Care Complex</strong> (Compassion, Authenticity, Respect, Excellence), (3) Special Expertise (Reflective/Transformative teaching).", "<strong>Sr. Letty Kuan (Role Discontinuities):</strong> Aging = 'happy plateau' leaving a legacy. <strong>Gerone</strong> = elderly functioning gracefully as useful citizens & exemplars in prayer life. 5 Determinants: Health Status, Income, Work Status, Family Constellation, Self-Preparation."], "steps": [{"id": "u2-s1", "icon": "🤖", "title": "Step 1: Rozzano Locsin — TCCN", "slides": [{"badge": "Middle-Range Theory", "title": "Technological Competency as Caring in Nursing", "bullets": ["<strong>Core Harmony:</strong> Grounded in Boykin & Schoenhofer's <em>Nursing as Caring</em>. Technology and caring coexist harmoniously; nurses serve as the <strong>interface</strong> between machines and patients.", "<strong>Avoid Reductionism:</strong> Never treat patients as objects or mere monitor data; know persons as <strong>whole and complete in the moment</strong>.", "<strong>4 Process Steps:</strong> <b>Knowing</b> (technological knowing) → <b>Designing</b> (mutual care plan) → <b>Participation in Appreciation</b> (implementation/evaluation) → <b>Verifying Knowledge</b> (continuous cycle)."], "revealLabel": "Tap to reveal Locsin's Famous Quote", "revealText": "'Competency without compassion is brutal and compassion without competency is irresponsible.' — Dr. Rozzano C. Locsin"}], "question": "An ICU nurse skillfully calibrates a mechanical ventilator while continuously speaking with the patient as a whole person rather than focusing solely on monitor numbers. Which theorist's model does this exemplify?", "options": ["Rozzano Locsin — Technological Competency as Caring in Nursing", "Sr. Letty Kuan — Retirement and Role Discontinuities Theory", "Sr. Carolina Agravante — CASAGRA Transformative Leadership"], "answer": 0, "rationale": "Locsin's TCCN emphasizes that technological expertise is an expression of caring used to know patients wholly in the moment rather than reducing them to objects."}, {"id": "u2-s2", "icon": "✨", "title": "Step 2: Sr. Carolina Agravante — CASAGRA", "slides": [{"badge": "Practice Theory (2002)", "title": "CASAGRA Transformative Leadership Model", "bullets": ["<strong>Origin:</strong> Coined from <b>CA</b>rolina <b>S</b>. <b>AGRA</b>vante; a psycho-spiritual practice theory preparing nursing faculty and leaders for globalized healthcare.", "<strong>Three-Fold Concept:</strong> (1) <strong>Servant-Leader Spirituality</strong> (retreat contemplating Jesus Christ), (2) <strong>Self-Mastery</strong> via a vibrant <strong>Care Complex</strong>, and (3) <strong>Special Expertise</strong> (Reflective/Transformative teaching).", "<strong>Care Complex:</strong> Nucleus of care personality formed by maternal care + indigenous cultural care + formal nursing training (Compassion, Authenticity, Respect, Excellence)."], "revealLabel": "Tap to reveal 5 Steps of Servant-Leader Retreat", "revealText": "Awareness → Contemplation → Storytelling → Reflection → Commitment to become servant-leaders in the footsteps of Jesus."}], "question": "In Sr. Carolina Agravante's CASAGRA Transformative Leadership Model, what forms the 'Care Complex' within a nurse's personality?", "options": ["Maternal care experiences, indigenous culture-based care practices, and formal nursing training", "Hospital accreditation scores, salary incentives, and administrative rank", "Exclusive reliance on Western biomedical pharmacology and surgical robotics"], "answer": 0, "rationale": "Agravante defines the Care Complex as the nucleus of care experiences formed by maternal care, indigenous cultural care practices, and formal professional nursing education."}, {"id": "u2-s3", "icon": "👵", "title": "Step 3: Sr. Letty Kuan — Role Discontinuities", "slides": [{"badge": "Gerontological Nursing", "title": "Retirement & Role Discontinuities Theory", "bullets": ["<strong>Central Thread:</strong> Role discontinuity (loss/interruption of familiar work role) → Climacteric adjustment ('change of life') → Building new meaningful roles & leaving a <strong>legacy</strong>.", "<strong>Elderly vs. Gerone:</strong> <em>Elderly</em> = mid-70s to 80s; <em>Gerone</em> = older adults functioning gracefully as useful citizens at home/community and exemplars in prayer life.", "<strong>5 Determinants of Positive Retirement:</strong> (1) Health Status, (2) Income, (3) Work Status, (4) Family Constellation (extended/close-knit, nuclear, distanced), (5) Self-Preparation."], "revealLabel": "Tap to reveal Kuan's Take-Home Message", "revealText": "'Retirement changes a role. It does not erase a person's value.' Aging is reaching a 'happy plateau' of mind, body, and spirit."}], "question": "According to Sr. Letty Kuan's theory, what term describes older adults who gracefully function as useful citizens at home and in the community while serving as exemplars in fidelity to prayer life?", "options": ["Gerone", "Novice", "Retiree in Discontinuity"], "answer": 0, "rationale": "Kuan specifically defines 'Gerone' as older persons who gracefully function as useful citizens at home and in the community and serve as exemplars in fidelity to prayer life."}]}, {"id": "u3", "number": 3, "badge": "INTERNATIONAL THEORISTS", "accent": "#CE82FF", "accentDark": "#A855F7", "title": "Benner, Pender & Leininger", "subtitle": "Novice to Expert, Health Promotion & Transcultural Care", "cheatSheet": ["<strong>Patricia Benner (1984):</strong> Adapted from Dreyfus Model. <b>Novice</b> (rules/checklists) → <b>Advanced Beginner</b> (0–6m, recurring clues) → <b>Competent</b> (2–3y, deliberate planning) → <b>Proficient</b> (3–5y, big picture) → <b>Expert</b> (5+y, fluid intuition). Competence is <strong>situational</strong>!", "<strong>Nola Pender (HPM):</strong> Health Promotion (actualize well-being) vs Health Protection (avoid illness). Higher perceived self-efficacy lowers perceived barriers. 3 Domains: Individual Characteristics → Behavior-Specific Cognitions/Affect → Behavioral Outcomes.", "<strong>Madeleine Leininger (Sunrise Model):</strong> Culturally Congruent Care. <b>Emic</b> (folk/insider: Hilot, Gua Sha/cạo gió) vs <b>Etic</b> (professional). 3 Modes: <b>Preservation/Maintenance</b>, <b>Accommodation/Negotiation</b>, <b>Repatterning/Restructuring</b>."], "steps": [{"id": "u3-s1", "icon": "📈", "title": "Step 1: Patricia Benner — Novice to Expert", "slides": [{"badge": "Skill Acquisition (1984)", "title": "5 Stages of Clinical Competence", "bullets": ["<strong>1. Novice:</strong> Students or nurses in a brand-new unit; relies strictly on context-free rules and step-by-step checklists.", "<strong>2. Advanced Beginner (0–6 mos):</strong> Recognizes recurring meaningful clues (e.g., restlessness) but needs mentor help to connect the full picture.", "<strong>3. Competent (2–3 yrs):</strong> Conscious, deliberate planning and long-term patient goals.", "<strong>4. Proficient (3–5 yrs):</strong> Perceives situations as a whole ('big picture') and adapts plans quickly.", "<strong>5. Expert (5+ yrs):</strong> Deep clinical intuition; spots subtle decline before vital signs crash."], "revealLabel": "Tap to reveal Situational Competence Rule", "revealText": "Competence is SITUATIONAL, not permanent! An Expert Pediatric ICU nurse who transfers to Adult Labor & Delivery becomes a Novice again until gaining unit experience."}], "question": "An ICU nurse with 8 years of critical care expertise transfers to a Labor & Delivery unit and suddenly needs step-by-step checklists to perform fetal monitoring. Which concept from Benner's theory explains this?", "options": ["Clinical competence is situational rather than a permanent personal trait", "Theoretical 'knowing that' permanently replaces hands-on 'knowing how'", "Passage of 5+ years automatically guarantees expert intuition in every specialty"], "answer": 0, "rationale": "Benner emphasizes that competence is situational—transferring to an unfamiliar specialty returns an expert nurse to the Novice stage."}, {"id": "u3-s2", "icon": "🏃", "title": "Step 2: Nola Pender — Health Promotion Model", "slides": [{"badge": "Behavioral Counseling", "title": "Health Promotion vs. Health Protection", "bullets": ["<strong>Health Promotion:</strong> Approach behavior motivated by desire to increase well-being and actualize human health potential (e.g., regular exercise for vitality).", "<strong>Health Protection:</strong> Avoidance behavior motivated by desire to prevent or detect illness early (e.g., vaccines, cancer screening).", "<strong>Key Relationship:</strong> Higher <strong>perceived self-efficacy</strong> lowers <strong>perceived barriers</strong> to action; positive activity-related affect boosts self-efficacy."], "revealLabel": "Tap to reveal 3 Sources of Interpersonal Influence", "revealText": "Family, peers, and healthcare providers—operating through Norms (expectations), Social Support (encouragement), and Modeling (observing others)."}], "question": "According to Nola Pender's Health Promotion Model, how does strengthening a client's perceived self-efficacy affect their health behavior?", "options": ["It lowers perceived barriers to performing the health-promoting behavior", "It eliminates all immediate competing demands in the environment", "It shifts motivation purely toward fear-based illness avoidance"], "answer": 0, "rationale": "In Pender's HPM, higher perceived self-efficacy directly lowers perceived barriers to action and reinforces positive activity-related affect."}, {"id": "u3-s3", "icon": "🌍", "title": "Step 3: Madeleine Leininger — Transcultural Care", "slides": [{"badge": "Sunrise Model", "title": "3 Modes of Cultural Care Decisions & Actions", "bullets": ["<strong>1. Preservation / Maintenance:</strong> Retain helpful cultural care values (e.g., helping an elderly client access groceries to cook familiar healthy meals).", "<strong>2. Accommodation / Negotiation:</strong> Adapt care to fit cultural values (e.g., allowing Filipino mothers to bring babies to breastfeeding classes; knocking before entering a Muslim woman's room so she can put on her Hijab).", "<strong>3. Repatterning / Restructuring:</strong> Co-create healthier habits while respecting culture (e.g., baking/grilling chicken with herbs instead of salty fried batter for hypertension)."], "revealLabel": "Tap to reveal Emic vs. Etic Knowledge", "revealText": "EMIC = Insider/generic folk knowledge (e.g., Hilot, Albularyo, Gua Sha/cạo gió). ETIC = Outsider/professional biomedical knowledge."}], "question": "A 54-year-old hypertensive patient loves salty fried chicken. The nurse teaches the family to skin the chicken, season it with herbs instead of salt, and bake it instead of deep-frying. Which Leininger care mode is this?", "options": ["Cultural care repatterning / restructuring", "Cultural care preservation / maintenance", "Cultural imposition"], "answer": 0, "rationale": "Modifying a harmful dietary practice (salty fried food) into a healthier preparation (baked herb chicken) while respecting food preferences exemplifies cultural care repatterning/restructuring."}]}, {"id": "u4", "number": 4, "badge": "UNIT 6 • DIAGNOSTICS", "accent": "#FF9600", "accentDark": "#E08600", "title": "HIV/AIDS & Urine Specimen Rules", "subtitle": "ELISA/Western Blot/PCR, U=U & Foley/24-Hr Urine Protocols", "cheatSheet": ["<strong>HIV Patho & Tests:</strong> Destroys <b>CD4+ T cells</b>. <b>ELISA</b> = antibody screening (blood, oral fluid [not saliva], urine). <b>Western Blot</b> = confirmatory antibody test (99.9% accurate combined). <b>PCR</b> = detects HIV <b>RNA</b> earliest. <b>Rapid Test</b> = 20 min; repeat after <b>18–90 day window period</b>.", "<strong>HIV Management:</strong> <b>ART</b> → viral suppression → <b>U=U</b> (Undetectable = Untransmittable). <b>4 C's:</b> Case Finding, Contact Tracing, Condom Use, Counseling.", "<strong>Urine Rules:</strong> <b>Midstream</b> = morning first urine, clean urethra (retract foreskin). <b>24-Hr Timed</b> = DISCARD first void at start, keep on ice, INCLUDE final void at 24 hrs. <b>Foley Catheter</b> = clamp <b>15–30 min</b>, aspirate <b>20–30 mL</b> from <b>collection port</b> (NEVER Foley bag!). Label on container body, NOT lid."], "steps": [{"id": "u4-s1", "icon": "🧬", "title": "Step 1: HIV Diagnostics & U=U", "slides": [{"badge": "Immunology & Testing", "title": "ELISA, Western Blot, PCR & Window Period", "bullets": ["<strong>ELISA:</strong> Screens for HIV antibodies (blood or oral mucosal transudate—not saliva). Any reactive ELISA must be confirmed.", "<strong>Western Blot:</strong> Separates blood proteins to confirm HIV antibodies (combined ELISA + Western Blot = <strong>99.9% accuracy</strong>).", "<strong>PCR:</strong> Detects HIV genetic material (<strong>RNA</strong>); identifies very early infection before antibodies form & screens donated blood.", "<strong>Rapid Test & Window Period:</strong> Results in ~20 min; a negative test requires retesting after the <strong>18–90 day window period</strong> to confirm negative status."], "revealLabel": "Tap to reveal 4 C's of HIV Control", "revealText": "Case Finding • Contact Tracing • Condom Use • Counseling. Consistent ART achieves viral suppression: Undetectable = Untransmittable (U=U)."}], "question": "A client tests negative on a rapid HIV antibody test 10 days after a potential exposure. What is the nurse's most accurate teaching?", "options": ["Repeat testing is required after the 18–90 day window period to confirm a true negative result", "A negative rapid test at 10 days guarantees the client was not infected", "Western Blot is used first to detect viral RNA before antibodies develop"], "answer": 0, "rationale": "Because antibodies take time to develop during the 18–90 day window period, a negative rapid antibody test must be repeated after the window period to confirm HIV-negative status."}, {"id": "u4-s2", "icon": "🧪", "title": "Step 2: Urine Specimen Collection Rules", "slides": [{"badge": "Lab Precision & Safety", "title": "Midstream, 24-Hour Timed & Indwelling Catheter", "bullets": ["<strong>Midstream / Clean Catch:</strong> First morning void; clean urethral meatus (retract foreskin in uncircumcised males); void small amount into toilet → catch midstream → finish in toilet.", "<strong>24-Hour Timed Urine:</strong> At start time, client voids and <strong>discards</strong> urine; collect all urine for 24 hrs on ice/refrigerated; at end time, empty bladder completely and <strong>save</strong> final void.", "<strong>Indwelling Catheter:</strong> Clamp tubing for <strong>15–30 minutes</strong>, disinfect <strong>collection port</strong>, aspirate <strong>20–30 mL</strong> with syringe (NEVER drain from Foley bag!), and <strong>remove clamp immediately</strong>."], "revealLabel": "Tap to reveal Container Labeling Rule", "revealText": "Place label with 2 patient identifiers, date, and collection time on the CONTAINER BODY—never on the lid (lids can get swapped in the lab!)."}], "question": "A nurse needs to obtain a sterile urine culture specimen from a patient with an indwelling Foley catheter. Which action is correct?", "options": ["Clamp the catheter tubing for 15–30 minutes, aspirate 20–30 mL from the collection port, then remove the clamp", "Drain 30 mL of fresh urine directly from the bedside drainage bag spigot", "Place the patient identification label directly on top of the specimen container lid"], "answer": 0, "rationale": "Specimens from indwelling catheters must be aspirated from the sterile collection port (never the drainage bag) after clamping 15–30 minutes, and labels go on the container body."}]}, {"id": "u5", "number": 5, "badge": "UNIT 7 • GI DIAGNOSTICS", "accent": "#FF4B4B", "accentDark": "#D93838", "title": "Hepatitis A–E & Fecalysis Rules", "subtitle": "Viral Gastroenteritis, Liver Signs & Stool Collection", "cheatSheet": ["<strong>Viral Gastroenteritis:</strong> Self-limiting 24–48 hrs in adults, but <b>Rotavirus</b> causes >800,000 infant/child deaths/year in developing countries. Bacillary dysentery = <em>Shigella</em>.", "<strong>Hepatitis Vowels vs Consonants:</strong> <b>HAV & HEV</b> (Vowels = Bowels) → Fecal-oral (food/water). <b>HBV, HCV, HDV</b> (Consonants = Blood/Body fluids); <b>HDV</b> requires HBV co-infection. Signs: Jaundice, dark tea/cola urine, pale/clay stools, RUQ pain.", "<strong>Fecalysis Rules:</strong> Urinate first (no urine/menstrual blood); avoid <b>antacids</b> (alters pH/color/consistency); <b>NO toilet tissue in bedpan</b>; stool culture = sterile container vs routine fecalysis = clean container; wash hands with <b>soap & water</b> (alcohol rub fails); deliver within <b>1 hour</b>."], "steps": [{"id": "u5-s1", "icon": "🫀", "title": "Step 1: Viral Gastroenteritis & Hepatitis A–E", "slides": [{"badge": "GI Pathogens", "title": "Rotavirus & Hepatitis Transmission Memory Trick", "bullets": ["<strong>Rotavirus:</strong> Leading cause of severe, potentially fatal dehydrating diarrhea in infants and young children (>800,000 deaths/year in developing nations).", "<strong>Vowels = Bowels (HAV & HEV):</strong> Transmitted via the <strong>fecal-oral route</strong> (contaminated food and water).", "<strong>Consonants = Blood (HBV, HCV, HDV):</strong> Transmitted via blood/body fluids; <strong>Hepatitis D (HDV)</strong> can only replicate in people infected with <strong>HBV</strong>.", "<strong>Liver-Specific Signs:</strong> Jaundice, <strong>dark tea- or cola-colored urine</strong>, <strong>pale/clay-colored stools</strong>, pruritus, and RUQ tenderness."], "revealLabel": "Tap to reveal Pinworm Prevention Pearl", "revealText": "Pinworm infestation causes malnutrition/weight loss in kids—prevent via frequent baths, handwashing, and avoiding walking barefoot."}], "question": "A patient with acute viral hepatitis asks why their stools have turned pale clay-colored while their urine looks like dark cola. Which hepatitis viruses are transmitted via contaminated food and water?", "options": ["Hepatitis A (HAV) and Hepatitis E (HEV)", "Hepatitis B (HBV) and Hepatitis C (HCV)", "Hepatitis D (HDV) and Cytomegalovirus"], "answer": 0, "rationale": "HAV and HEV ('vowels = bowels') spread via fecal-oral contamination of food and water, whereas HBV, HCV, and HDV spread parenterally via blood/body fluids."}, {"id": "u5-s2", "icon": "🔬", "title": "Step 2: Fecalysis Collection & Lab Transport", "slides": [{"badge": "Pre-Analytic Accuracy", "title": "Critical Rules for Stool Specimens", "bullets": ["<strong>Pre-Collection Prep:</strong> Have patient urinate first; avoid <strong>antacids</strong> (alter stool consistency, color, and pH); assess recent antibiotics, antidiarrheals, or laxatives.", "<strong>No Toilet Paper in Bedpan:</strong> Chemical contents of toilet tissue interfere with laboratory analysis.", "<strong>Container & Transport:</strong> Stool culture requires a <strong>sterile</strong> container (routine fecalysis uses clean container); deliver to lab <strong>within 1 hour</strong> to prevent bacterial overgrowth and temperature drop.", "<strong>Hand Hygiene:</strong> Wash hands with <strong>soap and water</strong>—alcohol-based rubs cannot clean soiled hands or eliminate all enteric pathogens."], "revealLabel": "Tap to reveal Steatorrhea Meaning", "revealText": "Excessive fat in stool (steatorrhea) indicates faulty fat absorption in the small intestine; occult blood screens for GI ulcers, inflammation, or tumors."}], "question": "Which nursing instruction is essential when collecting a stool specimen for routine fecalysis and ova & parasites?", "options": ["Void urine first, do not place toilet paper in the bedpan, and deliver the specimen within 1 hour", "Clean hands exclusively with alcohol-based sanitizer after handling the bedpan", "Take an antacid 30 minutes prior to defecation to neutralize stool acidity"], "answer": 0, "rationale": "Urine and toilet paper contaminate and alter stool analysis, antacids alter pH/color, soap and water are required for handwashing, and specimens must reach the lab within 1 hour."}]}, {"id": "u6", "number": 6, "badge": "UNIT 8 • IPC, ETHICS & SDGs", "accent": "#2B70C9", "accentDark": "#1E56A0", "title": "IPC Roles, Bioethics & UN SDGs", "subtitle": "5 Nursing Roles, 7 Ethical Principles & Global Health Goals", "cheatSheet": ["<strong>5 IPC Nurse Roles:</strong> (1) <b>Educator</b> (20-sec hand hygiene, busting myths like 'TB is inherited'), (2) <b>Advocate</b> (PPE availability, anti-stigma, vulnerable groups), (3) <b>Manager/Leader</b> (aseptic technique, waste segregation, HAI surveillance), (4) <b>Researcher/EBP</b> (VAP/CAUTI/CLABSI bundles, antibiotic stewardship), (5) <b>Collaborator/Communicator</b> (lab, pharmacy, housekeeping).", "<strong>7 Bioethical Principles:</strong> <b>Autonomy</b> (patient choice), <b>Beneficence</b> (do good), <b>Nonmaleficence</b> (do no harm), <b>Justice</b> (fairness regardless of wealth/rank), <b>Veracity</b> (truthfulness), <b>Fidelity</b> (keeping promises), <b>Confidentiality</b> (privacy).", "<strong>5 UN SDGs in IPC:</strong> <b>SDG 3</b> (Good Health), <b>SDG 6</b> (Clean Water & Sanitation), <b>SDG 10</b> (Reduced Inequalities), <b>SDG 11</b> (Sustainable Communities), <b>SDG 17</b> (Partnerships)."], "steps": [{"id": "u6-s1", "icon": "🛡️", "title": "Step 1: 5 IPC Roles & UN SDGs", "slides": [{"badge": "Infection Prevention & Control", "title": "Beyond Bedside Care: Roles & SDGs", "bullets": ["<strong>Educator & Advocate:</strong> Teach 20-second handwashing, bust myths ('antibiotics cure colds', 'TB is inherited'), ensure PPE supply, and fight stigma against TB/HIV.", "<strong>Manager, Researcher & Collaborator:</strong> Audit aseptic technique, implement VAP/CAUTI/CLABSI bundles, champion antibiotic stewardship, and coordinate with microbiology & pharmacy.", "<strong>Aligned UN SDGs:</strong> <b>SDG 3</b> (Good Health/AMR/vaccines), <b>SDG 6</b> (Clean Water/cholera prevention), <b>SDG 10</b> (Reduced Inequalities), <b>SDG 11</b> (Sustainable Communities/waste/vector control), <b>SDG 17</b> (Global Partnerships)."], "revealLabel": "Tap to reveal SDG 6 vs SDG 11 Distinction", "revealText": "SDG 6 focuses on potable water & sanitation (cholera, amoebiasis, leptospirosis). SDG 11 focuses on safe cities/communities (waste disposal, evacuation center IPC, vector control)."}], "question": "A community nurse collaborates with local government units during a flood to ensure potable water access and prevent cholera and leptospirosis outbreaks. Which UN Sustainable Development Goal is directly addressed?", "options": ["SDG 6: Clean Water and Sanitation", "SDG 9: Industry, Innovation, and Infrastructure", "SDG 14: Life Below Water"], "answer": 0, "rationale": "Ensuring potable water access and sanitation during disasters to prevent waterborne infections directly fulfills SDG 6 (Clean Water and Sanitation)."}, {"id": "u6-s2", "icon": "⚖️", "title": "Step 2: 7 Bioethical Principles in IPC", "slides": [{"badge": "Clinical Ethics", "title": "Applying Bioethics to Infectious Disease Care", "bullets": ["<strong>Autonomy:</strong> Respecting patient decisions while maintaining safety (e.g., negotiating room isolation when a TB patient refuses a mask).", "<strong>Beneficence vs. Nonmaleficence:</strong> <em>Beneficence</em> = actively doing good (teaching handwashing before visiting an immunocompromised patient). <em>Nonmaleficence</em> = 'do no harm' (stopping a colleague from entering a room without hand hygiene).", "<strong>Justice, Veracity, Fidelity, Confidentiality:</strong> <em>Justice</em> = allocating isolation rooms/PPE by clinical risk, not wealth/rank; <em>Veracity</em> = honest TB disclosure; <em>Fidelity</em> = returning in 10 min as promised; <em>Confidentiality</em> = protecting HIV status."], "revealLabel": "Tap to reveal Classic Exam Distinction", "revealText": "Correcting a colleague's break in aseptic technique/hand hygiene before patient contact = NONMALEFICENCE ('do no harm')."}], "question": "A nurse notices a coworker about to enter an immunocompromised patient's room without performing hand hygiene and politely reminds them to sanitize first. Which ethical principle is demonstrated?", "options": ["Nonmaleficence ('do no harm')", "Veracity (truthfulness)", "Autonomy (self-determination)"], "answer": 0, "rationale": "Intervening to prevent an avoidable healthcare-associated infection protects the patient from preventable harm, upholding Nonmaleficence."}]}, {"id": "u7", "number": 7, "badge": "🎥 VIDEO 1 • PARASITOLOGY", "accent": "#00CD9C", "accentDark": "#00A880", "title": "10 PH Helminthic Diseases", "subtitle": "Nematodes, Cestodes, Trematodes & Instructor Case Drills", "cheatSheet": ["<strong>1. Ascaris lumbricoides:</strong> Giant roundworm; Loeffler syndrome (lungs); mechanical bowel obstruction (SURGICAL/bowel rest FIRST before paralyzing albendazole!).", "<strong>2. Trichuris trichiura:</strong> Whipworm; bloody mucoid diarrhea, tenesmus, <b>rectal prolapse</b> (emergency if dark edematous mass protrudes → necrosis risk).", "<strong>3. Hookworms (Necator/Ancylostoma):</strong> Filariform larvae pierce bare feet → <b>ground itch</b> + iron-deficiency anemia. Wear closed shoes!", "<strong>4. Filariasis (Wuchereria/Brugia):</strong> Mosquito; lymphedema/elephantiasis. Tx: <b>DEC</b>. Wash limb daily with soap/water + elevate (NO tight tourniquet/hot soaks).", "<strong>5. Capillaria philippinensis:</strong> N. Luzon; peanut-shaped eggs; autoinfection → protein-losing enteropathy → <b>hypoalbuminemia & hypokalemia</b>. Tx: Albendazole 20–30 days.", "<strong>6–7. Taenia & Neurocysticercosis:</strong> Raw pork (<em>T. solium</em>, armed scolex) / beef (<em>T. saginata</em>, unarmed). Ingesting <em>T. solium</em> eggs → CNS cysts → seizures (Albendazole + IV dexamethasone + seizure precautions).", "<strong>8–10. Trematodes (Praziquantel):</strong> <em>Schistosoma japonicum</em> (Oncomelania snail → portal hypertension/ascites); <em>Paragonimus westermani</em> (raw crabs → rusty-brown sputum mimicking TB); <em>Echinostoma ilocanum</em> (raw snails/kuhol)."], "steps": [{"id": "u7-s1", "icon": "🪱", "title": "Step 1: Intestinal & Tissue Nematodes (1–5)", "slides": [{"badge": "Video 1 • Nematodes", "title": "Ascaris, Trichuris, Hookworm, Filariasis & Capillaria", "bullets": ["<strong>1. Ascaris lumbricoides:</strong> Larval lung migration (Loeffler syndrome); heavy burden causes <strong>mechanical bowel obstruction</strong> → <strong>bowel rest & urgent surgical evaluation FIRST</strong> before giving paralyzing albendazole/mebendazole!", "<strong>2. Trichuris trichiura (Whipworm):</strong> Chronic straining (tenesmus) causes <strong>rectal prolapse</strong> (dark edematous anal mass = emergency risk of ischemia/necrosis).", "<strong>3. Hookworms (Ancylostoma [cutting teeth] / Necator [semilunar plates]):</strong> Barefoot soil penetration → <strong>ground itch</strong> + severe iron-deficiency anemia. Prevention: <strong>closed footwear</strong>.", "<strong>4. Lymphatic Filariasis (Wuchereria bancrofti / Brugia malayi):</strong> Tx = <strong>DEC</strong>; wash swollen limb daily with soap/water & elevate at rest.", "<strong>5. Capillaria philippinensis (N. Luzon):</strong> Peanut-shaped striated eggs with bipolar plugs; internal autoinfection → severe <strong>hypoalbuminemia</strong> (edema) & <strong>hypokalemia</strong>; treat 20–30 days."], "revealLabel": "Tap to reveal Video Case Trap: Ascaris Obstruction", "revealText": "Never give oral antihelminthics first when bilious vomiting & obstipation are present—paralyzing a bolus of worms worsens mechanical bowel obstruction!"}], "question": "A child from Northern Luzon is admitted with profuse watery diarrhea, loud borborygmi, generalized edema, and muscle weakness due to Capillaria philippinensis. Which laboratory findings are anticipated?", "options": ["Hypoalbuminemia and hypokalemia", "Hypernatremia and polycythemia", "Hyperalbuminemia and hypercalcemia"], "answer": 0, "rationale": "Capillaria philippinensis destroys intestinal villi, causing severe protein-losing enteropathy (hypoalbuminemia → generalized edema) and massive potassium loss (hypokalemia)."}, {"id": "u7-s2", "icon": "🦀", "title": "Step 2: Cestodes & Trematodes (6–10)", "slides": [{"badge": "Video 1 • Tapeworms & Flukes", "title": "Taenia, Neurocysticercosis, Schistosoma, Paragonimus & Echinostoma", "bullets": ["<strong>6. Taeniasis:</strong> <em>T. solium</em> (pork; armed scolex with rostellum & double crown of hooks) vs <em>T. saginata</em> (beef; unarmed scolex with 4 suckers). Tx: single-dose Praziquantel.", "<strong>7. Neurocysticercosis:</strong> Ingesting <em>T. solium</em> <strong>eggs</strong> via fecal-oral route → CNS cysticerci → new-onset seizures & ↑ ICP. Give Albendazole + <strong>IV dexamethasone</strong> + strict <strong>seizure precautions</strong>.", "<strong>8. Schistosoma japonicum:</strong> Endemic in Leyte, Samar, Mindoro, Mindanao (<em>Oncomelania</em> snail). Chronic liver egg granulomas → portal hypertension, <strong>ascites (shifting dullness), caput medusae</strong>.", "<strong>9. Paragonimus westermani (Lung Fluke):</strong> Raw/undercooked freshwater crabs/crayfish → chronic cough & <strong>rusty-brown sputum mimicking TB</strong>. Tx: Praziquantel.", "<strong>10. Echinostoma ilocanum:</strong> Ilocos/N. Luzon; circumoral collar of spines; acquired from raw/undercooked freshwater snails (<em>kuhol</em>). Prevention: <strong>boil snails thoroughly</strong>."], "revealLabel": "Tap to reveal Video Case: TB-Mimicking Fluke", "revealText": "Chronic cough + pleuritic chest pain + rusty-brown sputum unresponsive to anti-TB drugs → ask about eating raw or pickled freshwater crabs/crayfish (Paragonimus westermani)!"}], "question": "A patient with neurocysticercosis is started on albendazole and IV dexamethasone. Which nursing intervention takes the highest priority during initial therapy?", "options": ["Implement strict seizure precautions and perform frequent neurological checks", "Restrict all intravenous fluids to induce mild dehydration", "Administer oral laxatives to speed expulsion of adult tapeworms"], "answer": 0, "rationale": "When albendazole kills brain cysticerci, dying parasites release antigens that trigger acute local cerebral edema and inflammation, placing the patient at high risk for seizures and increased ICP."}]}, {"id": "u8", "number": 8, "badge": "🎥 VIDEO 2 • PARASITOLOGY", "accent": "#FF6B6B", "accentDark": "#E04848", "title": "10 Medically Important Protozoa", "subtitle": "5 Enteric, 2 Free-Living Amoebae & 3 Blood/Tissue/STI", "cheatSheet": ["<strong>1. Entamoeba histolytica:</strong> Bloody mucoid dysentery + liver abscess. 2-step Tx: Tissue amoebicide (Metronidazole) → <b>Luminal agent (Paromomycin/Iodoquinol)</b> to clear cysts. No alcohol for <b>48–72 hrs</b> after metronidazole.", "<strong>2. Acanthamoeba:</strong> Contact lens wearers → <b>ring-shaped corneal infiltrate</b> & severe pain. <b>Remove lenses immediately & hold topical steroids</b>; never rinse lenses in tap water.", "<strong>3. Naegleria fowleri:</strong> Warm freshwater forced up nose → olfactory nerve → fulminant <b>PAM</b> (meningitis/coma). Amphotericin B + Miltefosine; frequent neuro/ICP checks; wear nose clips.", "<strong>4. Giardia duodenalis:</strong> Coats small bowel → foul-smelling greasy non-bloody <b>steatorrhea</b>. Boil water ≥1 min or <b>1-micron filter</b> (chlorine fails).", "<strong>5. Trichomonas vaginalis:</strong> Frothy yellow-green discharge + <b>strawberry cervix</b>. Metronidazole; <b>treat all sexual partners simultaneously</b> + abstain until cured.", "<strong>6. Balantidium coli:</strong> Only pathogenic ciliate (swine exposure). Tx: <b>Tetracycline</b> on empty stomach without dairy/antacids (not for pregnancy or age <8).", "<strong>7–10. Blood/Tissue/HIV:</strong> <b>Plasmodium</b> (screen <b>G6PD</b> before Primaquine!); <b>Toxoplasma</b> (avoid cat litter/raw meat in pregnancy); <b>Cryptosporidium</b> (wash hands with <b>soap & water</b>—alcohol sanitizer fails!); <b>Blastocystis</b> (treat only if symptomatic)."], "steps": [{"id": "u8-s1", "icon": "🦠", "title": "Step 1: 5 Enteric Protozoa", "slides": [{"badge": "Video 2 • GI Tract", "title": "Entamoeba, Giardia, Balantidium, Cryptosporidium & Blastocystis", "bullets": ["<strong>1. Entamoeba histolytica:</strong> Quadrinucleate cyst (infective) & trophozoite; bloody dysentery + liver abscess. Treat with Metronidazole FIRST, then a <strong>luminal agent (paromomycin/iodoquinol)</strong> to eradicate cysts. Avoid alcohol for <strong>48–72 hours</strong>.", "<strong>2. Giardia duodenalis:</strong> Non-invasive; coats small bowel → foul, greasy, non-bloody <strong>steatorrhea</strong>. Boil water ≥1 min or use a <strong>1-micron filter</strong> (chlorine alone fails).", "<strong>3. Balantidium coli:</strong> Only human pathogenic ciliate (pig/swine exposure). Give <strong>tetracycline on an empty stomach</strong> without dairy/antacids (Ca/Mg/Al block absorption; avoid in pregnancy & kids <8).", "<strong>4. Cryptosporidium & 5. Blastocystis:</strong> Profuse watery diarrhea in HIV (Nitazoxanide + ART). Wash hands with <strong>soap and water</strong>—alcohol hand sanitizers do NOT kill thick-walled Cryptosporidium oocysts!"], "revealLabel": "Tap to reveal Video Case: Why Luminal Agents Matter", "revealText": "Metronidazole clears tissue-invading trophozoites, while paromomycin or iodoquinol clears intraluminal cysts so amoebiasis does not relapse or spread."}], "question": "Why must healthcare workers wash their hands with soap and water rather than relying on alcohol-based hand sanitizer when caring for a patient with Cryptosporidium diarrhea?", "options": ["Thick-walled Cryptosporidium oocysts resist alcohol and require mechanical friction with soap and water", "Alcohol sanitizer activates Cryptosporidium trophozoites on the skin", "Cryptosporidium is transmitted primarily through airborne respiratory droplets"], "answer": 0, "rationale": "Cryptosporidium oocysts have a thick protective wall that resists alcohol-based sanitizers; mechanical handwashing with soap and water is required to physically remove them."}, {"id": "u8-s2", "icon": "👁️", "title": "Step 2: Free-Living Amoebae & Blood/Tissue/STI", "slides": [{"badge": "Video 2 • Eye, CNS, Blood & STI", "title": "Acanthamoeba, Naegleria, Trichomonas, Plasmodium & Toxoplasma", "bullets": ["<strong>Acanthamoeba:</strong> Contact lens wearers → severe eye pain + <strong>ring-shaped corneal infiltrate</strong>. <strong>Remove lenses immediately & withhold topical steroids</strong>; never patch eye or rinse lenses in tap water.", "<strong>Naegleria fowleri:</strong> Warm freshwater enters nose → olfactory nerve → fulminant <strong>PAM</strong> (coma). Priority: frequent GCS/pupillary checks + seizure/ICP precautions.", "<strong>Trichomonas vaginalis:</strong> Frothy yellow-green discharge + <strong>strawberry cervix</strong>. Treat <strong>all sexual partners simultaneously</strong> & abstain until cured to prevent ping-pong reinfection.", "<strong>Plasmodium (Malaria) & Toxoplasma:</strong> Screen for <strong>G6PD deficiency</strong> before giving Primaquine (prevents hemolytic crisis). Pregnant clients must avoid cat litter & raw/undercooked meat."], "revealLabel": "Tap to reveal Video Case: Primaquine Safety Check", "revealText": "Before starting Primaquine for radical cure of P. vivax or P. ovale malaria, ALWAYS screen for G6PD deficiency to prevent severe acute oxidative hemolysis!"}], "question": "A contact lens wearer presents to the ED with severe eye pain out of proportion to exam findings, photophobia, and a ring-shaped corneal infiltrate. What is the priority action?", "options": ["Remove the contact lenses immediately and withhold topical steroids unless approved by a specialist", "Apply a tight pressure eye patch and irrigate the cornea with tap water", "Administer over-the-counter vasoconstrictor redness drops and discharge home"], "answer": 0, "rationale": "Suspected Acanthamoeba keratitis requires immediate lens removal and avoiding unapproved topical steroids, eye patching, or tap water irrigation."}]}, {"id": "u9", "number": 9, "badge": "🎥 VIDEO 3 • PARASITOLOGY", "accent": "#F59E0B", "accentDark": "#D97706", "title": "9 Medically Important Ectoparasites", "subtitle": "Mites, Lice, Ticks, Fleas, Chiggers & Bed Bugs", "cheatSheet": ["<strong>Permethrin Rule:</strong> <b>5%</b> for Scabies (neck to toes 8–14 hrs; treat household contacts; Contact Precautions 24 hrs) vs <b>1%</b> for Head & Pubic Lice.", "<strong>Gamasoidosis (Bird/Rodent Mites):</strong> Humans = accidental temporary hosts; NO burrows. <b>Do NOT give scabicides</b>—symptomatic care + remove bird nests/rodents.", "<strong>Lice Specifics:</strong> Head lice (<em>Pediculus humanus capitis</em>) = nits cemented at hair base (don't flake like dandruff). Pubic lice (<em>Pthirus pubis</em>) = <em>maculae ceruleae</em>; for <b>eyelashes</b> use <b>ophthalmic petrolatum ointment BID x 8–10 days</b> (NO chemical pediculicides near eyes!); treat partners from past 30 days.", "<strong>Ticks & Chiggers (Vectors):</strong> Brown dog tick (<em>Rhipicephalus sanguineus</em>) = ascending tick paralysis + RMSF; grasp close to skin with fine tweezers & <b>pull straight upward</b> (no twisting/heat/nail polish). Chiggers (6-legged larva only; forms <b>stylostome</b> at sock/waistbands) = vector of <b>Scrub Typhus</b> (dark necrotic eschar → <b>Doxycycline</b>).", "<strong>Fleas & Bed Bugs:</strong> Cat/dog fleas = treat pets + vacuum. Tungiasis/human flea = pupae wake from vibration/heat/CO2 ('breakfast, lunch, dinner' bites). Bed bugs (<em>Cimex</em>) = <b>do NOT transmit infectious diseases</b>; high-heat laundering + pest control."], "steps": [{"id": "u9-s1", "icon": "🕷️", "title": "Step 1: Mites & Lice (Host-Dwelling vs Bird/Rodent)", "slides": [{"badge": "Video 3 • Mites & Lice", "title": "Scabies, Gamasoidosis, Head Lice & Pubic Lice", "bullets": ["<strong>Scabies (Sarcoptes scabiei var. hominis):</strong> Intense nocturnal itching + <strong>serpiginous burrows</strong> in finger webs/wrists. Apply <strong>Permethrin 5%</strong> neck-to-toes for 8–14 hrs; treat all household contacts simultaneously; hot-wash linens; Contact Precautions until 24 hrs after therapy begins.", "<strong>Gamasoidosis (Bird/Rodent Mites):</strong> Humans are accidental temporary hosts when birds fledge or rodents are exterminated. <strong>Do NOT give scabicides</strong>—treat itching + remove abandoned nests.", "<strong>Head Lice (Pediculus humanus capitis):</strong> Cemented nits near hair base (behind ears/nape). Treat with <strong>Permethrin 1%</strong> + wet combing.", "<strong>Pubic Lice (Pthirus pubis):</strong> Blue-gray <em>maculae ceruleae</em>; treat sexual partners within 30 days. For <strong>eyelashes</strong>, apply <strong>ophthalmic petrolatum ointment BID for 8–10 days</strong> (never chemical pediculicides near eyes!)."], "revealLabel": "Tap to reveal Lecture Recap Rule #1", "revealText": "On the Patient (Scabies & Lice) = direct antiparasitics (5% vs 1% permethrin). In the Environment (bird/rodent mites, fleas, chiggers, bed bugs) = symptomatic skin relief + environmental eradication!"}], "question": "A patient with pediculosis pubis is found to have crab lice and nits attached to their eyelashes. Which treatment should the nurse anticipate?", "options": ["Apply ophthalmic-grade petrolatum ointment twice daily for 8–10 days to smother the lice", "Apply permethrin 5% cream directly along the upper and lower eyelid margins", "Irrigate the eyes with malathion 0.5% lotion"], "answer": 0, "rationale": "Chemical pediculicides must never be applied near the eyes; eyelash infestation is safely treated by smothering lice with ophthalmic-grade petrolatum ointment twice daily for 8–10 days."}, {"id": "u9-s2", "icon": "🪲", "title": "Step 2: Ticks, Fleas, Chiggers & Bed Bugs", "slides": [{"badge": "Video 3 • Vectors & Environment", "title": "Tick Removal, Scrub Typhus, Fleas & Bed Bugs", "bullets": ["<strong>Brown Dog Tick (Rhipicephalus sanguineus):</strong> Causes ascending flaccid tick paralysis & transmits Rocky Mountain spotted fever (tx: <strong>doxycycline</strong>). Grasp close to skin with fine tweezers and <strong>pull upward with steady, even pressure</strong> (never twist, jerk, crush, or apply nail polish/heat).", "<strong>Chiggers (Trombiculid mites):</strong> Only the <strong>6-legged larva</strong> is parasitic; injects enzymes forming a <strong>stylostome</strong> at sock lines/waistbands; vector of <strong>Scrub Typhus (Orientia tsutsugamushi)</strong> with fever & <strong>dark necrotic eschar</strong> (tx: doxycycline).", "<strong>Cat/Dog Fleas & Tungiasis:</strong> Treat household pets + vacuum carpets; dormant flea pupae emerge upon host vibration, heat, or CO2 ('breakfast, lunch, dinner' linear bites).", "<strong>Bed Bugs (Cimex lectularius/hemipterus):</strong> Hide in mattress seams; painless nocturnal bites. Reassure patients that <strong>bed bugs do NOT transmit infectious diseases</strong>; launder on high heat & call pest control."], "revealLabel": "Tap to reveal Lecture Recap Rule #2", "revealText": "Vector-Borne Red Flags: Ascending paralysis or fever/rash after tick bite, OR dark necrotic eschar + fever after chigger exposure in rural grass → start Doxycycline promptly!"}], "question": "A hiker returns from a wooded trail with a brown dog tick attached to their lower leg. What is the safest mechanical removal technique?", "options": ["Grasp the tick as close to the skin as possible with fine tweezers and pull upward with steady, even pressure", "Coat the tick in nail polish or petroleum jelly and burn it off with a warm match", "Twist and jerk the tick rapidly using bare fingers"], "answer": 0, "rationale": "Grasping close to the skin with fine tweezers and pulling straight upward with steady pressure prevents the tick from regurgitating infectious saliva into the wound."}]}], "flashcards": [{"cat": "Abaquin (PREPARE ME)", "front": "What does PREPARE ME stand for in Dr. Carmencita Abaquin's theory?", "back": "Presence • Reminisce Therapy • Prayer • Relaxation-Breathing • Meditation • Values Clarification"}, {"cat": "Abaquin (PREPARE ME)", "front": "What is the primary goal of nursing in Abaquin's PREPARE ME Theory?", "back": "Improve Quality of Life (QoL), preserve dignity, and foster inner serenity in advanced cancer patients—instrumental in 'birthing them in external life'."}, {"cat": "Abaquin (PREPARE ME)", "front": "How does Meditation differ from Relaxation-Breathing in PREPARE ME?", "back": "Relaxation-Breathing reduces physical pain, muscle tension, and anxiety; Meditation focuses on an image/thought (with music) to alter awareness and foster connection with God."}, {"cat": "Abaquin (PREPARE ME)", "front": "What did Khimberly J. Salibongcogon's study show about PREPARE ME?", "back": "Applying PREPARE ME to colon cancer patients improved physical condition, emotional well-being, procedure acceptance, and daily activities."}, {"cat": "PH Theorists", "front": "State Dr. Rozzano Locsin's famous quote on technology and caring.", "back": "'Competency without compassion is brutal and compassion without competency is irresponsible.'"}, {"cat": "PH Theorists", "front": "What are the 4 steps of Locsin's Nursing Process in TCCN?", "back": "1. Technological Knowing → 2. Mutual Designing → 3. Participation in Appreciation → 4. Verifying Knowledge."}, {"cat": "PH Theorists", "front": "What are the 3 pillars of Sr. Carolina Agravante's CASAGRA Model?", "back": "1. Servant-Leader Spirituality • 2. Self-Mastery (vibrant Care Complex) • 3. Special Expertise (Reflective/Transformative teaching)."}, {"cat": "PH Theorists", "front": "What forms the 'Care Complex' in Agravante's CASAGRA theory?", "back": "Maternal care experiences + indigenous culture-based care practices + formal nursing education (Compassion, Authenticity, Respect, Excellence)."}, {"cat": "PH Theorists", "front": "Define 'Gerone' in Sr. Letty Kuan's Retirement Theory.", "back": "Older adults who gracefully function as useful citizens at home and in the community and serve as exemplars in fidelity to prayer life."}, {"cat": "PH Theorists", "front": "List Kuan's 5 determinants of positive retirement perceptions.", "back": "1. Health Status • 2. Income • 3. Work Status • 4. Family Constellation • 5. Self-Preparation."}, {"cat": "Intl Theorists", "front": "List Patricia Benner's 5 Stages of Clinical Competence in order.", "back": "1. Novice → 2. Advanced Beginner (0–6m) → 3. Competent (2–3y) → 4. Proficient (3–5y) → 5. Expert (5+y). Competence is situational!"}, {"cat": "Intl Theorists", "front": "Differentiate 'Knowing That' vs. 'Knowing How' (Benner).", "back": "'Knowing That' = theoretical textbook rules & lab values; 'Knowing How' = practical clinical wisdom gained through bedside experience & reflection."}, {"cat": "Intl Theorists", "front": "In Nola Pender's HPM, how does Perceived Self-Efficacy affect Perceived Barriers?", "back": "Higher perceived self-efficacy lowers perceived barriers to performing a health-promoting behavior."}, {"cat": "Intl Theorists", "front": "Differentiate Emic vs. Etic knowledge in Leininger's Sunrise Model.", "back": "Emic = generic/folk insider cultural knowledge (Hilot, Gua Sha); Etic = professional biomedical outsider knowledge."}, {"cat": "Intl Theorists", "front": "Name Madeleine Leininger's 3 modes of cultural care actions.", "back": "1. Cultural Care Preservation/Maintenance • 2. Accommodation/Negotiation • 3. Repatterning/Restructuring."}, {"cat": "Diagnostics (Unit 6–7)", "front": "Compare ELISA, Western Blot, and PCR for HIV diagnosis.", "back": "ELISA = antibody screen; Western Blot = antibody confirmation (99.9% combined); PCR = detects HIV RNA earliest before antibodies form."}, {"cat": "Diagnostics (Unit 6–7)", "front": "What is the HIV Rapid Test window period & what does U=U mean?", "back": "Window period = 18–90 days (retest after to confirm negative). U=U = Undetectable viral load on ART means Untransmittable."}, {"cat": "Diagnostics (Unit 6–7)", "front": "State the start and end rules for a 24-Hour Timed Urine collection.", "back": "At start: void and DISCARD first urine. Save all urine for 24 hrs on ice. At end: empty bladder completely and INCLUDE final void."}, {"cat": "Diagnostics (Unit 6–7)", "front": "How do you collect a sterile urine specimen from a Foley catheter?", "back": "Clamp tubing 15–30 min, disinfect collection port, aspirate 20–30 mL with syringe (NEVER from drainage bag!), and remove clamp immediately."}, {"cat": "Diagnostics (Unit 6–7)", "front": "How are Hepatitis A–E transmitted? (Vowels vs Consonants)", "back": "HAV & HEV (Vowels = Bowels) = fecal-oral food/water. HBV, HCV, HDV (Consonants) = blood/body fluids (HDV needs HBV)."}, {"cat": "Diagnostics (Unit 6–7)", "front": "List 4 critical rules for Fecalysis stool specimen collection.", "back": "1. Urinate first • 2. No toilet paper in bedpan & avoid antacids • 3. Wash hands with soap & water (not alcohol rub) • 4. Deliver within 1 hour."}, {"cat": "IPC, Ethics & SDGs", "front": "Differentiate Beneficence vs. Nonmaleficence in IPC.", "back": "Beneficence = actively doing good (teaching hand hygiene). Nonmaleficence = 'do no harm' (stopping a colleague from skipping hand hygiene)."}, {"cat": "IPC, Ethics & SDGs", "front": "Match UN SDGs 3, 6, 10, 11, and 17 to Nursing IPC.", "back": "SDG 3 = Health/AMR • SDG 6 = Clean Water/Sanitation • SDG 10 = Reduced Inequalities • SDG 11 = Sustainable Communities • SDG 17 = Partnerships."}, {"cat": "Video 1: Helminths", "front": "Priority nursing action for Ascaris lumbricoides with bilious vomiting & distension?", "back": "Initiate bowel rest and urgent surgical evaluation FIRST before giving paralyzing antihelminthics (prevents worsening mechanical obstruction)."}, {"cat": "Video 1: Helminths", "front": "Classic emergency complication of heavy Trichuris trichiura (whipworm)?", "back": "Rectal prolapse (dark edematous protruding anal mass → risk of ischemia and necrosis)."}, {"cat": "Video 1: Helminths", "front": "How do Hookworms (Necator/Ancylostoma) infect humans & what is the #1 prevention?", "back": "Filariform larvae pierce bare skin → ground itch + iron-deficiency anemia. #1 Prevention: Wear closed footwear outdoors."}, {"cat": "Video 1: Helminths", "front": "Drug of choice & daily nursing care for Lymphatic Filariasis (Wuchereria bancrofti)?", "back": "DEC (Diethylcarbamazine); daily washing of affected limb with soap & water, limb elevation at rest, gentle ROM (NO tight tourniquet or hot soaks)."}, {"cat": "Video 1: Helminths", "front": "Key labs & treatment duration for Capillaria philippinensis (Northern Luzon)?", "back": "Hypoalbuminemia (generalized edema) & hypokalemia from protein-losing enteropathy; treat with Albendazole/Mebendazole for 20–30 days."}, {"cat": "Video 1: Helminths", "front": "Why give IV dexamethasone & seizure precautions during Neurocysticercosis treatment?", "back": "Dying brain cysticerci (from albendazole) release antigens causing intense local cerebral edema and seizures."}, {"cat": "Video 1: Helminths", "front": "Key clinical signs of chronic Schistosoma japonicum & Paragonimus westermani?", "back": "Schistosoma = portal hypertension, ascites (shifting dullness), caput medusae. Paragonimus (raw crabs) = rusty-brown sputum mimicking TB."}, {"cat": "Video 2: Protozoa", "front": "Why follow Metronidazole with Paromomycin/Iodoquinol in Entamoeba histolytica?", "back": "Metronidazole kills tissue trophozoites; luminal agents (paromomycin/iodoquinol) clear intraluminal cysts to prevent relapse. Avoid alcohol 48–72 hrs."}, {"cat": "Video 2: Protozoa", "front": "Priority action for a contact lens wearer with ring-shaped corneal infiltrate (Acanthamoeba)?", "back": "Remove contact lenses immediately and withhold topical steroids unless approved by a specialist (never patch eye or rinse lenses in tap water)."}, {"cat": "Video 2: Protozoa", "front": "How does Naegleria fowleri enter the brain & what is the clinical picture?", "back": "Warm freshwater forced up the nose → travels along olfactory nerve → fulminant Primary Amoebic Meningoencephalitis (PAM) & rapid coma."}, {"cat": "Video 2: Protozoa", "front": "Classic stool presentation of Giardia duodenalis & water purification rule?", "back": "Foul-smelling, greasy, non-bloody steatorrhea. Boil water ≥1 min or use a 1-micron filter (chlorine alone fails)."}, {"cat": "Video 2: Protozoa", "front": "Key signs & priority discharge teaching for Trichomonas vaginalis?", "back": "Frothy yellow-green discharge + 'strawberry cervix'. Treat ALL sexual partners simultaneously & abstain until cured to prevent ping-pong reinfection."}, {"cat": "Video 2: Protozoa", "front": "Mandatory pre-treatment lab screen before giving Primaquine for P. vivax/ovale malaria?", "back": "G6PD deficiency screening (Primaquine triggers acute oxidative hemolytic crisis in G6PD-deficient patients)."}, {"cat": "Video 2: Protozoa", "front": "Why is alcohol hand sanitizer ineffective against Cryptosporidium?", "back": "Thick-walled Cryptosporidium oocysts resist alcohol; mechanical friction with soap and water is required."}, {"cat": "Video 3: Ectoparasites", "front": "Compare Permethrin concentration & contact rules for Scabies vs. Lice.", "back": "Scabies = Permethrin 5% (neck to toes 8–14 hrs, treat household contacts, Contact Precautions 24 hrs). Lice = Permethrin 1%."}, {"cat": "Video 3: Ectoparasites", "front": "How do you treat Gamasoidosis (bird/rodent mite dermatitis)?", "back": "Do NOT give scabicides (humans are accidental temporary hosts); give antihistamines/topical steroids & remove abandoned bird nests/rodents."}, {"cat": "Video 3: Ectoparasites", "front": "Safe treatment for Pthirus pubis (crab lice) on the eyelashes?", "back": "Ophthalmic-grade petrolatum ointment BID for 8–10 days to smother lice (NEVER chemical pediculicides near eyes)."}, {"cat": "Video 3: Ectoparasites", "front": "Correct technique to remove a Brown Dog Tick (Rhipicephalus sanguineus)?", "back": "Grasp close to skin with fine tweezers and pull upward with steady, even pressure (never twist, jerk, crush, or use nail polish/heat)."}, {"cat": "Video 3: Ectoparasites", "front": "Which life stage of Chiggers is parasitic & what systemic disease do they transmit?", "back": "Only the 6-legged larva (forms a stylostome at sock/waistbands); vector of Scrub Typhus (Orientia tsutsugamushi — fever + dark necrotic eschar → Doxycycline)."}, {"cat": "Video 3: Ectoparasites", "front": "Crucial patient reassurance & environmental care for Bed Bugs (Cimex)?", "back": "Reassure patients that bed bugs do NOT transmit infectious diseases; launder bedding on high heat and arrange professional pest control."}], "quiz": [{"unit": "Unit 1: Abaquin", "q": "A stage IV cancer patient in hospice expresses fear of losing meaning in life. Based on Dr. Carmencita Abaquin's PREPARE ME Theory, which nursing intervention directly helps the patient clarify personal beliefs and achieve internal consistency?", "opts": ["Values Clarification", "Relaxation-Breathing", "Pharmacologic sedation", "Surgical debulking"], "ans": 0, "rat": "Values Clarification assists the patient in clarifying health/illness values to facilitate acceptance, decision-making, and internal consistency between actions and feelings."}, {"unit": "Unit 1: Abaquin", "q": "Octaviano & Balita (2008) describe Abaquin's view of nursing as helping clients maintain Quality of Life and being instrumental in:", "opts": ["'Birthing them in external life'", "'Eradicating all malignant tumors'", "'Enforcing strict hospital isolation'", "'Replacing spiritual care with technology'"], "ans": 0, "rat": "Abaquin's nursing metaparadigm emphasizes facilitating peaceful acceptance and being instrumental in 'birthing them in external life'."}, {"unit": "Unit 2: PH Theorists", "q": "Which statement best captures Dr. Rozzano Locsin's Technological Competency as Caring in Nursing?", "opts": ["Technological expertise is an expression of caring used to know persons wholly in the moment", "High-tech machines inevitably replace human compassion in critical care", "Nurses should focus solely on monitor waveforms to save time", "Caring is only possible in low-technology community clinics"], "ans": 0, "rat": "Locsin states that technological competency is an expression of caring and nurses act as the interface between technology and the whole person."}, {"unit": "Unit 2: PH Theorists", "q": "In Sr. Carolina Agravante's CASAGRA Transformative Leadership Model, which three elements form the modern nursing leader?", "opts": ["Servant-Leader Spirituality, Self-Mastery (Care Complex), and Special Expertise", "Technological Knowing, Mutual Designing, and Participative Engaging", "Presence, Reminisce Therapy, and Values Clarification", "Health Status, Income, and Family Constellation"], "ans": 0, "rat": "CASAGRA's Three-Fold Transformative Leadership Concept consists of Servant-Leader Spirituality, Self-Mastery via a vibrant Care Complex, and Special Expertise."}, {"unit": "Unit 2: PH Theorists", "q": "A 78-year-old retired teacher volunteers in her barangay, remains active at home, and leads daily prayer groups. In Sr. Letty Kuan's theory, she exemplifies a:", "opts": ["Gerone", "Novice", "Role Discontinuity crisis", "Technological object"], "ans": 0, "rat": "Kuan defines 'Gerone' as elderly individuals who function gracefully as useful citizens at home/community and serve as exemplars in prayer life."}, {"unit": "Unit 3: Intl Theorists", "q": "A nursing student relies strictly on a 15-step checklist to take manual blood pressure and misses that the patient looks pale. According to Patricia Benner, which stage is this?", "opts": ["Novice", "Competent", "Proficient", "Expert"], "ans": 0, "rat": "Novices have no prior real-world background and rely rigidly on context-free rules and step-by-step checklists."}, {"unit": "Unit 3: Intl Theorists", "q": "In Nola Pender's Health Promotion Model, a client who joins a daily walking club because they enjoy feeling energized (rather than fear of disease) is demonstrating:", "opts": ["Health promotion driven by positive activity-related affect", "Health protection driven by illness avoidance", "Cultural imposition", "Role discontinuity"], "ans": 0, "rat": "Health promotion is approach behavior motivated by the desire to increase well-being and actualize health potential."}, {"unit": "Unit 3: Intl Theorists", "q": "Allowing Filipino mothers to bring their babies with them to a hospital breastfeeding class rather than requiring babysitters illustrates which of Leininger's care modes?", "opts": ["Cultural care accommodation / negotiation", "Cultural care repatterning / restructuring", "Cultural imposition", "Ethnocentrism"], "ans": 0, "rat": "Adapting clinic rules so mothers can stay with their babies aligns care with cultural values (cultural care accommodation/negotiation)."}, {"unit": "Unit 4: HIV & Urine", "q": "Which diagnostic test detects HIV genetic material (RNA) and can identify infection days to weeks after exposure before antibodies develop?", "opts": ["Polymerase Chain Reaction (PCR)", "Western Blot Test", "Standard ELISA", "20-minute Rapid Antibody Test"], "ans": 0, "rat": "PCR detects HIV RNA directly, enabling very early detection before seroconversion and screening of donated blood."}, {"unit": "Unit 4: HIV & Urine", "q": "When starting a 24-hour timed urine collection at 8:00 AM today, what should the nurse instruct the patient to do with the 8:00 AM void?", "opts": ["Void and discard the 8:00 AM urine, then save all urine for the next 24 hours including tomorrow's 8:00 AM void", "Save the 8:00 AM urine today and discard tomorrow's 8:00 AM urine", "Place toilet paper inside the collection jug to absorb excess moisture", "Keep the 24-hour container next to a warm radiator"], "ans": 0, "rat": "Urine formed before the start time is discarded at 8:00 AM; all subsequent urine plus the final bladder emptying at the 24-hour mark is saved on ice/refrigerated."}, {"unit": "Unit 5: GI & Hepatitis", "q": "Which two viral hepatitis types are transmitted via the fecal-oral route ('vowels = bowels')?", "opts": ["HAV and HEV", "HBV and HCV", "HCV and HDV", "HBV and HDV"], "ans": 0, "rat": "Hepatitis A (HAV) and Hepatitis E (HEV) spread via fecal-oral contamination of food and water."}, {"unit": "Unit 5: GI & Hepatitis", "q": "A client asks if they can use alcohol hand sanitizer alone after collecting a stool specimen. What is the nurse's best response?", "opts": ["No, wash hands thoroughly with soap and water because alcohol rubs cannot remove all enteric bacteria/spores", "Yes, alcohol sanitizer kills 100% of all fecal pathogens and oocysts", "Handwashing is unnecessary if the container lid is labeled", "Rinse hands briefly with cold water only"], "ans": 0, "rat": "Soiled hands and resistant fecal pathogens require mechanical washing with soap and water."}, {"unit": "Unit 6: IPC & Ethics", "q": "During an outbreak, a nurse allocates limited N95 respirators and isolation rooms based strictly on clinical exposure risk rather than patient wealth or staff rank. Which ethical principle is upheld?", "opts": ["Justice", "Veracity", "Fidelity", "Autonomy"], "ans": 0, "rat": "Justice requires fairness and equitable distribution of healthcare resources based on clinical need rather than social status."}, {"unit": "Unit 6: IPC & Ethics", "q": "Teaching community members proper hand hygiene and ensuring childhood vaccination adherence directly supports which UN Sustainable Development Goal?", "opts": ["SDG 3: Good Health and Well-being", "SDG 6: Clean Water and Sanitation", "SDG 13: Climate Action", "SDG 7: Affordable Energy"], "ans": 0, "rat": "Reducing infectious disease burden through hygiene and immunization directly aligns with SDG 3 (Good Health and Well-being)."}, {"unit": "Unit 7: Video 1 Helminths", "q": "A pediatric client presents with severe abdominal distension, bilious vomiting, and obstipation due to heavy Ascaris lumbricoides burden. Which nursing action takes the highest priority?", "opts": ["Initiate bowel rest and prepare the client for urgent surgical evaluation", "Administer oral albendazole immediately to paralyze the worms", "Encourage high-fiber foods and 2 liters of oral fluids", "Provide discharge handwashing teaching first"], "ans": 0, "rat": "Bilious vomiting and obstipation signal acute mechanical intestinal obstruction—a surgical emergency. Giving paralyzing antihelminthics first can worsen obstruction."}, {"unit": "Unit 7: Video 1 Helminths", "q": "A nurse assesses a 4-year-old child with heavy Trichuris trichiura infection who has chronic mucoid diarrhea and tenesmus. Which finding requires immediate intervention?", "opts": ["A dark, edematous mass protruding from the anal orifice", "Mildly hyperactive bowel sounds", "Capillary refill of 2 seconds", "Weight at the 15th percentile"], "ans": 0, "rat": "A dark edematous protruding mass indicates rectal prolapse from chronic straining, risking tissue ischemia and necrosis if not promptly reduced."}, {"unit": "Unit 7: Video 1 Helminths", "q": "Which parent statement indicates correct understanding of preventing Necator americanus (hookworm) reinfection?", "opts": ["'We will ensure everyone wears closed shoes when walking outdoors.'", "'We will boil freshwater crabs thoroughly before eating.'", "'We will sleep under insecticide-treated mosquito nets.'", "'We will freeze pork for 24 hours before cooking.'"], "ans": 0, "rat": "Hookworm filariform larvae live in contaminated soil and penetrate intact bare skin; wearing closed footwear breaks percutaneous transmission."}, {"unit": "Unit 7: Video 1 Helminths", "q": "A client with chronic lymphatic filariasis (Wuchereria bancrofti) has severe lower-limb lymphedema. Which intervention belongs in the daily care plan?", "opts": ["Wash the affected limb daily with soap and water and elevate it at rest", "Apply a tight elastic tourniquet above the knee", "Soak the swollen foot in hot water twice daily", "Restrict all range-of-motion exercises"], "ans": 0, "rat": "Meticulous daily washing prevents bacterial/fungal entry through skin cracks (triggering acute adenolymphangitis), while elevation promotes lymph drainage."}, {"unit": "Unit 7: Video 1 Helminths", "q": "A client from Leyte with chronic Schistosoma japonicum infection is assessed for advanced hepatosplenic disease. Which clinical findings confirm this complication?", "opts": ["Shifting dullness on abdominal percussion and prominent periumbilical veins (caput medusae)", "Pruritic papules immediately after wading in freshwater", "Rusty-brown sputum and pleuritic chest pain", "Painful inguinal adenolymphangitis"], "ans": 0, "rat": "Shifting dullness (ascites) and caput medusae reflect portal hypertension caused by chronic egg-induced periportal liver fibrosis."}, {"unit": "Unit 7: Video 1 Helminths", "q": "A client has a 3-month history of chronic cough, chest pain, and rusty-brown sputum unresponsive to TB therapy. Which dietary question best supports an alternative diagnosis?", "opts": ["'Do you consume raw or undercooked freshwater crabs or crayfish?'", "'Do you drink unpasteurized goat's milk?'", "'Do you eat raw beef steak?'", "'Do you eat unwashed garden lettuce?'"], "ans": 0, "rat": "Pulmonary paragonimiasis (Paragonimus westermani) closely mimics TB with rusty-brown sputum and is acquired from raw/undercooked freshwater crabs or crayfish."}, {"unit": "Unit 7: Video 1 Helminths", "q": "To reduce Echinostoma ilocanum incidence in the Ilocos region, which public health recommendation is most effective?", "opts": ["Boil freshwater snails (kuhol) thoroughly before eating them", "Wear closed shoes in rice paddies", "Use mosquito bed nets every night", "Avoid swimming in warm hot springs"], "ans": 0, "rat": "Echinostoma ilocanum is acquired by ingesting raw or undercooked freshwater snails; thorough boiling destroys encysted metacercariae."}, {"unit": "Unit 8: Video 2 Protozoa", "q": "A patient prescribed metronidazole for acute amoebic dysentery must receive which essential discharge instruction?", "opts": ["Avoid all alcoholic beverages during treatment and for 48–72 hours after completion", "Restrict oral fluids to stop frequent watery stools", "Stop taking the drug immediately if urine turns dark reddish-brown", "Skip the follow-up luminal agent once diarrhea stops"], "ans": 0, "rat": "Metronidazole causes a severe disulfiram-like reaction with alcohol for up to 48–72 hours after the last dose."}, {"unit": "Unit 8: Video 2 Protozoa", "q": "A 14-year-old is admitted with severe frontal headache, high fever, stiff neck, and rapid progression to coma after swimming in a warm freshwater lake (Naegleria fowleri). What is the priority nursing action?", "opts": ["Perform frequent neurological checks and institute seizure and ICP precautions", "Encourage 3 liters of oral fluids immediately", "Place the patient in airborne isolation due to high person-to-person contagion", "Keep the head of bed completely flat at 0 degrees"], "ans": 0, "rat": "Primary amoebic meningoencephalitis (PAM) causes fulminant cerebral edema; frequent neuro checks plus seizure and ICP precautions are top priority."}, {"unit": "Unit 8: Video 2 Protozoa", "q": "A toddler is diagnosed with giardiasis after presenting with foul-smelling, greasy, non-bloody diarrhea (steatorrhea). What is the immediate priority intervention?", "opts": ["Replace fluids and electrolytes and monitor weight and nutritional status", "Administer loperamide to halt bowel motility", "Provide a high-fat diet to restore lost calories", "Initiate airborne isolation precautions"], "ans": 0, "rat": "Fluid/electrolyte replacement and nutritional support are priority; antimotility drugs trap parasites in the gut and high-fat foods worsen steatorrhea."}, {"unit": "Unit 8: Video 2 Protozoa", "q": "A patient with Balantidium coli dysentery is prescribed tetracycline. Which teaching point should the nurse emphasize?", "opts": ["Take on an empty stomach and avoid concurrent dairy products or antacids", "Take with a full glass of milk to prevent nausea", "Safe to use in pregnant women and toddlers", "Crush and mix with calcium-fortified yogurt"], "ans": 0, "rat": "Calcium, magnesium, and aluminum in dairy and antacids chelate tetracycline and block absorption; it is also contraindicated in pregnancy and children under 8."}, {"unit": "Unit 8: Video 2 Protozoa", "q": "Before administering primaquine for radical cure of Plasmodium vivax malaria, which screening test is mandatory?", "opts": ["Glucose-6-phosphate dehydrogenase (G6PD) deficiency screening", "Serum amylase level", "24-hour urine creatinine", "Western blot HIV antibody test"], "ans": 0, "rat": "Primaquine triggers severe oxidative hemolytic crisis in patients with G6PD deficiency."}, {"unit": "Unit 8: Video 2 Protozoa", "q": "A female patient is diagnosed with Trichomonas vaginalis and prescribed oral metronidazole. Which instruction prevents reinfection?", "opts": ["Ensure all sexual partners are treated simultaneously and abstain until therapy is complete and symptoms resolve", "Perform daily vinegar vaginal douches for 1 week", "Only treat partners if they develop visible genital ulcers", "Resume unprotected sex 24 hours after the first pill"], "ans": 0, "rat": "Asymptomatic male partners transmit Trichomonas; simultaneous partner treatment and abstinence until cure prevent 'ping-pong' reinfection."}, {"unit": "Unit 9: Video 3 Ectoparasites", "q": "A patient with classic scabies (Sarcoptes scabiei) is prescribed permethrin 5% cream. Which nursing instruction is essential?", "opts": ["Apply to cool, dry skin from neck to toes for 8–14 hours and treat all household contacts simultaneously", "Apply only to visible burrows on the hands for 15 minutes", "Wash bedding in cold water and air-dry in the shade", "Discontinue hospital contact precautions immediately upon applying cream"], "ans": 0, "rat": "Permethrin 5% is applied neck-to-toes for 8–14 hours, all close contacts must be treated simultaneously, linens washed in hot water, and Contact Precautions kept for 24 hours."}, {"unit": "Unit 9: Video 3 Ectoparasites", "q": "Residents in an apartment develop sudden pruritic papules without burrows after pigeons abandon nests in the air-conditioning vents (gamasoidosis). What is the priority management?", "opts": ["Provide symptomatic antihistamines/topical steroids and arrange safe removal of the abandoned bird nests", "Prescribe permethrin 5% scabicide cream for every resident", "Administer IV amphotericin B", "Place residents in negative-pressure isolation"], "ans": 0, "rat": "Bird/rodent mites cannot reproduce on humans (accidental temporary hosts); scabicides are unnecessary—treat symptoms and eliminate the environmental nest source."}, {"unit": "Unit 9: Video 3 Ectoparasites", "q": "A rural farmer develops high fever, severe headache, generalized rash, and a dark necrotic eschar at the sock line after walking through tall grass (chigger bite / scrub typhus). Which medication is indicated?", "opts": ["Doxycycline (or azithromycin)", "Oral metronidazole", "Permethrin 1% shampoo", "Ophthalmic petrolatum"], "ans": 0, "rat": "Trombiculid chigger larvae transmit Orientia tsutsugamushi (scrub typhus), characterized by a dark necrotic eschar and treated promptly with doxycycline or azithromycin."}, {"unit": "Unit 9: Video 3 Ectoparasites", "q": "A patient wakes up with linear itchy wheals on the arms and neck and finds reddish-brown insects in mattress seams (Cimex lectularius). Which reassurance should the nurse provide?", "opts": ["Bed bugs are not known to transmit infectious diseases to humans, though high-heat laundering and pest control are needed", "Bed bugs are the primary vector of cerebral malaria and scrub typhus", "Oral doxycycline is required for 30 days to clear bed bug toxins", "Only permethrin 5% applied to the scalp will eradicate bed bugs"], "ans": 0, "rat": "Reassuring anxious patients that bed bugs do not transmit infectious diseases is a key therapeutic action alongside high-heat laundering and professional pest control."}], "matchRounds": [{"title": "R1: Abaquin & PH Theorists", "pairs": [{"left": "Carmencita Abaquin", "right": "PREPARE ME Theory (Advanced Cancer QoL)"}, {"left": "Rozzano Locsin", "right": "Technological Competency as Caring"}, {"left": "Sr. Carolina Agravante", "right": "CASAGRA & Care Complex"}, {"left": "Sr. Letty Kuan", "right": "Retirement, Role Discontinuities & Gerone"}, {"left": "Values Clarification", "right": "Clarify health beliefs for internal consistency"}, {"left": "Reminisce Therapy", "right": "Recall past experiences to aid adaptation"}]}, {"title": "R2: Intl Theorists & Lab", "pairs": [{"left": "Patricia Benner", "right": "Novice to Expert (Situational Competence)"}, {"left": "Nola Pender", "right": "Health Promotion Model (Self-Efficacy)"}, {"left": "Madeleine Leininger", "right": "Sunrise Model (Emic vs Etic)"}, {"left": "Western Blot", "right": "Confirmatory HIV Antibody Test"}, {"left": "24-Hr Timed Urine", "right": "Discard first void; include final void"}, {"left": "Foley Catheter Urine", "right": "Clamp 15–30 min; aspirate collection port"}]}, {"title": "R3: Ethics, Hepatitis & SDGs", "pairs": [{"left": "Nonmaleficence", "right": "Stopping unwashed hands ('Do no harm')"}, {"left": "Justice", "right": "Equal PPE/isolation by clinical risk"}, {"left": "HAV & HEV", "right": "Fecal-oral ('Vowels = Bowels')"}, {"left": "HDV (Hepatitis D)", "right": "Requires HBV co-infection"}, {"left": "SDG 6", "right": "Clean Water & Sanitation (Cholera)"}, {"left": "Fecalysis Transport", "right": "Deliver within 1 hr; no toilet paper"}]}, {"title": "R4: Video 1 — 10 Helminths", "pairs": [{"left": "Ascaris Obstruction", "right": "Bowel rest & urgent surgery FIRST"}, {"left": "Trichuris trichiura", "right": "Whipworm → Tenesmus & Rectal Prolapse"}, {"left": "Hookworm Prevention", "right": "Wear closed footwear outdoors"}, {"left": "Capillaria philippinensis", "right": "Hypoalbuminemia & Hypokalemia (20–30d Tx)"}, {"left": "Neurocysticercosis", "right": "IV Dexamethasone + Seizure Precautions"}, {"left": "Paragonimus westermani", "right": "Raw crabs → Rusty-brown sputum (TB mimic)"}]}, {"title": "R5: Video 2 — 10 Protozoa", "pairs": [{"left": "Entamoeba 2-Step Tx", "right": "Metronidazole → Luminal Paromomycin"}, {"left": "Acanthamoeba", "right": "Remove contact lenses; ring infiltrate"}, {"left": "Naegleria fowleri", "right": "Warm freshwater → Olfactory nerve → PAM"}, {"left": "Giardia duodenalis", "right": "Greasy steatorrhea; 1-micron filter"}, {"left": "Plasmodium + Primaquine", "right": "Screen for G6PD deficiency first"}, {"left": "Cryptosporidium", "right": "Soap & water ONLY (resists alcohol rub)"}]}, {"title": "R6: Video 3 — Ectoparasites", "pairs": [{"left": "Scabies vs. Lice", "right": "Permethrin 5% vs. Permethrin 1%"}, {"left": "Gamasoidosis (Bird Mite)", "right": "No scabicides; remove abandoned nests"}, {"left": "Eyelash Crab Lice", "right": "Ophthalmic petrolatum BID x 8–10 days"}, {"left": "Brown Dog Tick", "right": "Fine tweezers; pull straight upward"}, {"left": "Chiggers (Trombiculid)", "right": "6-legged larva → Stylostome & Scrub Typhus"}, {"left": "Bed Bugs (Cimex)", "right": "Do NOT transmit infectious diseases"}]}], "sources": [{"id": "src-1", "type": "video", "badge": "🎥 VIDEO 1 • DRIVE", "title": "-Medically Important Helminthic Diseases in the Philippines (1).mp4", "meta": "Google Drive Video (23:38) + Full Verified Transcript & 10 Case Drills", "driveUrl": "https://drive.google.com/file/d/1Ka4fEGIdIn3oSLPXzKPGrU1C81vfUnAe/view?usp=drivesdk", "embedUrl": "https://drive.google.com/file/d/1Ka4fEGIdIn3oSLPXzKPGrU1C81vfUnAe/preview", "content": "LECTURE SUMMARY & VERIFIED TRANSCRIPT HIGHLIGHTS:\n• 10 Major PH Helminths covered:\n  1. Ascaris lumbricoides (Giant roundworm): Larval lung migration (Loeffler syndrome); mechanical intestinal obstruction -> URGENT surgical/bowel rest evaluation FIRST before giving paralyzing albendazole/mebendazole.\n  2. Trichuris trichiura (Whipworm): Thin anterior end embeds in colonic mucosa; mucoid/bloody diarrhea, tenesmus, iron-deficiency anemia, rectal prolapse (dark edematous anal mass = emergency ischemia/necrosis risk).\n  3. Hookworms (Ancylostoma duodenale [cutting teeth] & Necator americanus [semilunar cutting plates]): Filariform larvae pierce bare skin -> ground itch + occult GI blood loss & severe iron-deficiency anemia. Prevention: Wear closed footwear outdoors.\n  4. Lymphatic Filariasis (Wuchereria bancrofti & Brugia malayi): Mosquito-borne; acute fever, lymphangitis, adenolymphangitis -> chronic lymphedema, hydrocele, elephantiasis. Tx: Diethylcarbamazine (DEC). Nursing: Daily washing with soap & water, limb elevation at rest, gentle ROM.\n  5. Capillaria philippinensis (Northern Luzon): Peanut-shaped striated eggs with flattened bipolar plugs; internal autoinfection -> villous destruction, borborygmi, chronic watery diarrhea, protein-losing enteropathy -> hypoalbuminemia (generalized edema) & hypokalemia. Tx: Albendazole/Mebendazole for 20–30 days + fluids/electrolytes/protein.\n  6. Taeniasis (Taenia saginata [beef, unarmed scolex with 4 suckers] & Taenia solium [pork, armed scolex with rostellum & double crown of hooks]): Gravid proglottids in stool. Tx: Single-dose Praziquantel or Niclosamide.\n  7. Cysticercosis / Neurocysticercosis: Ingesting T. solium eggs via fecal-oral route -> CNS cysticerci -> new-onset seizures, obstructive hydrocephalus, increased ICP. Tx: Albendazole/Praziquantel + IV corticosteroids (dexamethasone) + seizure precautions.\n  8. Schistosoma japonicum (Blood fluke; Leyte, Samar, Mindoro, Mindanao; Oncomelania hupensis quadrasi snail): Cercariae penetrate skin -> swimmer's itch, Katayama fever -> chronic periportal liver fibrosis, hepatosplenomegaly, portal hypertension, ascites (shifting dullness), caput medusae, esophageal varices. Tx: Praziquantel.\n  9. Paragonimus westermani (Oriental lung fluke): Raw/undercooked freshwater crabs or crayfish -> chronic cough, pleuritic chest pain, rusty-brown blood-streaked sputum mimicking pulmonary TB. Tx: Praziquantel.\n  10. Echinostoma ilocanum (Northern Luzon / Ilocos): Circumoral collar of spines; acquired by eating raw/undercooked freshwater snails (kuhol). Prevention: Boil snails thoroughly. Tx: Praziquantel."}, {"id": "src-2", "type": "video", "badge": "🎥 VIDEO 2 • DRIVE", "title": "VID LEC - Protozoan_Diseases_PARASITOLOGY.mp4", "meta": "Google Drive Video (19:08) + Full Verified Transcript & 10 Case Drills", "driveUrl": "https://drive.google.com/file/d/1stl3HTdSEUZSW6veBEN66ElGYQvqvV8z/view?usp=drivesdk", "embedUrl": "https://drive.google.com/file/d/1stl3HTdSEUZSW6veBEN66ElGYQvqvV8z/preview", "content": "LECTURE SUMMARY & VERIFIED TRANSCRIPT HIGHLIGHTS:\n• 10 Medically Important Protozoan Pathogens organized by body system:\n  [5 Enteric Protozoa]\n  1. Entamoeba histolytica: Quadrinucleate cyst (infective) & trophozoite with central karyosome. Bloody mucoid diarrhea, tenesmus, amoebic liver abscess (fever + RUQ pain). 2-step Tx: Tissue amoebicide (Metronidazole/Tinidazole) FIRST, followed by Luminal agent (Paromomycin/Iodoquinol) to eradicate cysts & prevent relapse. Avoid alcohol during and 48–72 hours after metronidazole (disulfiram-like reaction).\n  2. Giardia duodenalis: Non-invasive; coats small bowel & impairs fat absorption -> foul-smelling, greasy, non-bloody steatorrhea. Tx: Metronidazole, Tinidazole, or Nitazoxanide. Boil water >= 1 minute or use 1-micron filter (chlorine alone fails).\n  3. Balantidium coli: Only ciliate pathogenic to humans (swine/pig exposure); colonic ulcers & bloody mucoid diarrhea. Tx: Tetracycline (empty stomach, no dairy/antacids; contraindicated in pregnancy & children < 8), Metronidazole, or Iodoquinol.\n  4. Cryptosporidium: Profuse watery diarrhea & wasting in HIV. Tx: Nitazoxanide + hydration + ART optimization. Wash hands with SOAP AND WATER (alcohol hand sanitizers do NOT kill thick-walled oocysts).\n  5. Blastocystis spp.: Often asymptomatic; treat with Metronidazole, TMP-SMX, or Nitazoxanide only if symptomatic.\n  [2 Free-Living Amoebae]\n  6. Acanthamoeba: Contact lens wearers -> keratitis with severe eye pain out of proportion to findings, photophobia, ring-shaped corneal infiltrate (GAE in immunocompromised). Remove contact lenses IMMEDIATELY & withhold topical steroids unless specialist approves; never patch eye or rinse lenses in tap water.\n  7. Naegleria fowleri: Thermophilic amoeba in warm freshwater forced up nose -> travels along olfactory nerve -> fulminant Primary Amoebic Meningoencephalitis (PAM). Tx: Amphotericin B + Miltefosine + azoles + rifampin + dexamethasone. Priority: Frequent neuro/GCS checks + seizure & ICP precautions; wear nose clips.\n  [3 Blood, Tissue & Urogenital]\n  8. Trichomonas vaginalis: Flagellated STI; men asymptomatic carriers; women have frothy yellow-green malodorous discharge, dysuria, 'strawberry cervix'. Oral Metronidazole; treat ALL sexual partners simultaneously & abstain until therapy finished & symptoms resolved.\n  9. Plasmodium spp. (P. falciparum, vivax, malariae, ovale, knowlesi): Female Anopheles mosquito; cyclic fever/chills/sweats, hemolytic anemia, cerebral malaria. Screen for G6PD deficiency BEFORE giving Primaquine (radical cure for P. vivax/ovale) to prevent hemolytic crisis.\n  10. Toxoplasma gondii: Cat feces / undercooked meat; congenital triad (hydrocephalus, intracranial calcifications, chorioretinitis); HIV encephalitis. Pregnant clients: avoid cat litter & cook meat thoroughly."}, {"id": "src-3", "type": "video", "badge": "🎥 VIDEO 3 • DRIVE", "title": "XIV. ECTOPARASITES.mp4", "meta": "Google Drive Video (31:03) + Full Verified Transcript & Clinical Recap", "driveUrl": "https://drive.google.com/file/d/10pSlnfr-NHk04WpyyqMbuH-AKTDBMpU9/view?usp=drivesdk", "embedUrl": "https://drive.google.com/file/d/10pSlnfr-NHk04WpyyqMbuH-AKTDBMpU9/preview", "content": "LECTURE SUMMARY & VERIFIED TRANSCRIPT HIGHLIGHTS:\n• 9 Medically Important Ectoparasitic Conditions:\n  1. Scabies (Sarcoptes scabiei var. hominis): Obligate human mite; tunnels stratum corneum -> intense nocturnal pruritus + serpiginous burrows in finger webs, wrists, axillae, waistline. Tx: Permethrin 5% cream (neck to toes on cool dry skin for 8–14 hours), oral Ivermectin, or Sulfur 5–10%. Treat all household contacts simultaneously; machine wash linens in hot water & high-heat dry; Contact Precautions until 24 hrs after therapy starts.\n  2. Gamasoidosis (Bird/Rodent mite dermatitis — Ornithonyssus spp., Dermanyssus gallinae): Humans are accidental temporary hosts when birds fledge or rodents are exterminated. Pruritic papules/urticaria WITHOUT burrows. Do NOT give scabicides—treat symptomatically (antihistamines/topical steroids) + remove abandoned bird nests.\n  3. Pediculosis capitis (Pediculus humanus capitis): Obligate human head louse; oval nits firmly cemented near hair shaft base (behind ears & nape; do not flake off like dandruff). Tx: Permethrin 1% lotion + wet combing with fine-tooth nit comb.\n  4. Pediculosis pubis (Pthirus pubis — Crab louse): Sexual/intimate contact; rust-colored feces on underwear & faint blue-gray maculae ceruleae on lower abdomen/thighs. Tx: Permethrin 1%. For eyelashes, apply ophthalmic-grade petrolatum ointment BID for 8–10 days (NEVER chemical pediculicides near eyes). Treat sexual partners from past 30 days & screen for STIs.\n  5. Tick-Bite Dermatitis (Rhipicephalus sanguineus — Brown dog tick): Dogs = primary host; requires blood meal to molt; female neurotoxin causes ascending flaccid tick paralysis; vector of Rocky Mountain spotted fever (tx: Doxycycline). Removal: Fine tweezers close to skin, pull upward with steady even pressure (never twist, jerk, crush, or apply nail polish/heat).\n  6. Flea-Bite Dermatitis (Ctenocephalides felis & C. canis): Papular urticaria (type I & IV hypersensitivity) with central hemorrhagic punctum on exposed extremities. Symptomatic care + regular veterinary flea control for all household dogs/cats + vacuuming carpets.\n  7. Tungiasis / Human Flea (Tunga penetrans / Pulex irritans): Pupae remain dormant in cocoons for months until triggered by host vibration, body heat, or CO2; linear 'breakfast, lunch, and dinner' bite clusters. Symptomatic relief + hot-wash linens + pest control.\n  8. Trombiculiasis / Chigger Dermatitis (Trombiculid mites): 7-stage cycle; ONLY the 6-legged larva is parasitic; injects digestive enzymes forming a stylostome at clothing constriction points (sock lines, waistbands); vector of Scrub Typhus (Orientia tsutsugamushi — fever + dark necrotic eschar -> Doxycycline/Azithromycin).\n  9. Cimicosis / Bed Bugs (Cimex lectularius & C. hemipterus): Wingless, flat, reddish-brown insects; hide in mattress seams/headboards by day, feed painlessly at night. Reassure patients that bed bugs do NOT transmit infectious diseases; launder bedding on high heat & call professional pest control."}, {"id": "src-4", "type": "pdf", "badge": "📄 UPLOADED PDF • LAST SUBJECT", "title": "TFN Carmensita Abaquin (1).pdf", "meta": "5 Pages • PREPARE ME Theory, Salibongcogon Study & Metaparadigm", "driveUrl": "", "embedUrl": "", "content": "ORIGINAL DOCUMENT NOTES — CARMENCITA MATIAS-ABAQUIN:\n• Biography: Graduated UP-PGH School of Nursing (1962), BSN (1969), MSN (1975), PhD (2000) at UP. Subspecialty in Oncology Nursing; 35 years UP Manila faculty; PRBON Chair (Nov 2006 – Jan 2016), National Nursing Care Competencies.\n• PREPARE ME Theory: Holistic non-pharmacologic, non-surgical care for advanced progressive cancer patients to improve Quality of Life (QoL), preserve dignity, and foster inner serenity across hospitals, homes, or hospices.\n• 6 Elements: Presence (therapeutic communication, active listening, touch), Reminisce Therapy (recalling past experiences to aid adaptation), Prayer (communication with God for comfort/hope), Relaxation-Breathing (reduces pain, muscle tension, anxiety), Meditation (focus on image/thought with music to alter awareness & connect with God), Values Clarification (clarifying health/illness values for decision-making & internal consistency).\n• Metaparadigms: Person (holistic cancer patient), Environment (chosen care setting + support), Health (Quality of Life rather than cure), Nursing (facilitator of peaceful acceptance, instrumental in 'birthing them in external life' — Octaviano & Balita, 2008)."}, {"id": "src-5", "type": "pdf", "badge": "📄 UPLOADED PDF", "title": "FILIPINO THEORISTS.pdf", "meta": "9 Pages • Locsin, Agravante, Abaquin & Kuan Complete Handout", "driveUrl": "", "embedUrl": "", "content": "ORIGINAL DOCUMENT NOTES — FILIPINO NURSING THEORISTS:\n1. Rozzano Locsin — Technological Competency as Caring in Nursing (TCCN): Middle-range theory harmonizing high-tech expertise and caring; metaparadigms (Person, Nursing, Health, Environment); 4-step process (Knowing, Designing, Participation in Appreciation, Verifying Knowledge).\n2. Sr. Carolina Agravante — CASAGRA Transformative Leadership Model: Practice theory; Three-Fold Concept (Servant-Leader Spirituality, Self-Mastery via Care Complex, Special Expertise); reflective teaching.\n3. Carmencita Abaquin — PREPARE ME Theory: Holistic nursing interventions for advanced cancer patients.\n4. Sr. Letty Kuan — Retirement and Role Discontinuities: Aging as 'happy plateau' leaving a legacy; Elderly vs Gerone; Physiological Age, Role, Change of Life, Role Discontinuity, Coping Approaches; 5 determinants (Health Status, Income, Work Status, Family Constellation, Self-Preparation)."}, {"id": "src-6", "type": "drive_pdf", "badge": "📄 DRIVE PDF", "title": "5 - Technological Competency.pdf", "meta": "Google Drive Deck • Rozzano Locsin PhD, RN, FAAN", "driveUrl": "https://drive.google.com/file/d/1CqUcJLRV9kSqQCWNmgZL5Z0BMNAtL7G8/view?usp=drivesdk", "embedUrl": "https://drive.google.com/file/d/1CqUcJLRV9kSqQCWNmgZL5Z0BMNAtL7G8/preview", "content": "DECK HIGHLIGHTS — TECHNOLOGICAL COMPETENCY AS CARING (ROZZANO LOCSIN):\n• Education: BSN Silliman University; MSN & PhD UP; Professor at Florida Atlantic University & Tokushima University.\n• 5 Core Concepts: Person as Whole Beings, Technological Knowing, Mutual Designing, Participative Engaging, Caring Through Competence.\n• Quote: 'Competency without compassion is brutal and compassion without competency is irresponsible.'"}, {"id": "src-7", "type": "drive_pdf", "badge": "📄 DRIVE PDF", "title": "Written-output-ncm-100.pdf", "meta": "Google Drive Paper • Sr. Carolina Agravante CASAGRA Theory (NCM 100)", "driveUrl": "https://drive.google.com/file/d/1mEHvcZgBOP5drbQIw5ACaFcDt95grn5F/view?usp=drivesdk", "embedUrl": "https://drive.google.com/file/d/1mEHvcZgBOP5drbQIw5ACaFcDt95grn5F/preview", "content": "PAPER HIGHLIGHTS — SR. CAROLINA S. AGRAVANTE, SPC, RN, PhD:\n• Graduated St. Paul College Manila magna cum laude & 1964 Board Topnotcher; MSN Catholic University of America; PhD UP Manila (2002).\n• Care Complex Qualities: Compassion, Authenticity, Respect, Excellence.\n• Three-Fold Transformation Leadership Concept: Servant Leader Spirituality + Self-Mastery + Special Expertise."}, {"id": "src-8", "type": "drive_pdf", "badge": "📄 DRIVE PDF", "title": "3 - Transcultural Nursing.pdf", "meta": "Google Drive Deck • Madeleine Leininger Sunrise Model", "driveUrl": "https://drive.google.com/file/d/1fJvQwqiyO9JJcfnn2Utdq1FVIl7gRRw_/view?usp=drivesdk", "embedUrl": "https://drive.google.com/file/d/1fJvQwqiyO9JJcfnn2Utdq1FVIl7gRRw_/preview", "content": "DECK HIGHLIGHTS — MADELEINE LEININGER TRANSCULTURAL NURSING:\n• Goal: Provide culturally congruent care (both culture-specific and culture-universal).\n• Sunrise Model bridges Generic (Folk) Care and Professional Care-Cure Practices through 3 modes: Preservation/Maintenance, Accommodation/Negotiation, and Repatterning/Restructuring."}, {"id": "src-9", "type": "pdf", "badge": "📄 UPLOADED PDF", "title": "1 - Novice to Beginner.pdf", "meta": "8 Pages • Dr. Patricia Benner's Novice to Expert Theory", "driveUrl": "", "embedUrl": "", "content": "ORIGINAL HANDOUT — DR. PATRICIA BENNER (1984):\n• Adapted from Dreyfus Model of Skill Acquisition.\n• Core Pillars: 'Knowing That' vs 'Knowing How'; Primacy of Caring ('Caring is not just the icing on the cake, it's the cake'); Experience vs Passage of Time; Situational Competence.\n• 5 Stages: 1. Novice (rules/checklists) -> 2. Advanced Beginner (0–6 mos) -> 3. Competent (2–3 yrs) -> 4. Proficient (3–5 yrs) -> 5. Expert (5+ yrs)."}, {"id": "src-10", "type": "pdf", "badge": "📄 UPLOADED PDF", "title": "2 - Health Promotion Model.pdf", "meta": "14 Pages • Nola Pender's Health Promotion Model (HPM)", "driveUrl": "", "embedUrl": "", "content": "ORIGINAL DECK — NOLA PENDER'S HEALTH PROMOTION MODEL:\n• Health Promotion (approach to wellness) vs Health Protection (illness prevention).\n• 3 Major Domains: Individual Characteristics & Experiences -> Behavior-Specific Cognitions & Affect (perceived benefits, barriers, self-efficacy, activity-related affect, interpersonal & situational influences) -> Behavioral Outcomes (commitment to plan of action, competing demands/preferences, health-promoting behavior)."}, {"id": "src-11", "type": "pdf", "badge": "📄 UPLOADED PDF", "title": "LEININGER.pdf", "meta": "11 Pages • Cultural Care Diversity & Universality + Global Practices", "driveUrl": "", "embedUrl": "", "content": "ORIGINAL HANDOUT — LEININGER & GLOBAL HEALTH BELIEFS:\n• Concepts: Ethnonursing, Emic vs Etic, Ethnocentrism, Culture Shock, Cultural Imposition.\n• Global Practices: Islam (modesty/Hijab, knock first, avoid pork/alcohol such as porcine heparin unless life-saving exception), Traditional Chinese Medicine (Yin/Yang), Kampo (Japanese herbal), Tibetan gSo-ba Rigpa, Vietnamese TVM, Gua Sha / cạo gió (coin rubbing), Cupping."}, {"id": "src-12", "type": "pdf", "badge": "📄 UPLOADED PPTX", "title": "4 - Retirement and Role Discontinuities Theory.pptx", "meta": "9 Slides • Sr. Letty G. Kuan Case Application", "driveUrl": "", "embedUrl": "", "content": "ORIGINAL SLIDES — SR. LETTY G. KUAN:\n• Case Application: 65-year-old retired teacher missing daily contact with colleagues -> Assess mood/function, Acknowledge lost role, Explore interests, Connect with family/community, Promote independence.\n• Nursing Practice: Assess, Support, Educate, Connect, Promote."}, {"id": "src-13", "type": "pdf", "badge": "📄 UPLOADED PDF", "title": "Unit6.pdf", "meta": "27 Pages • Role of Nurses in Diagnostic Testing: Genitourinary & HIV/AIDS", "driveUrl": "", "embedUrl": "", "content": "ORIGINAL DECK — UNIT 6 (HIV/AIDS & URINE SPECIMENS):\n• HIV destroys CD4+ T cells; ELISA, Western Blot, PCR, Rapid Test (18–90 day window period); ART -> U=U; Four C's (Case Finding, Contact Tracing, Condom Use, Counseling).\n• Urine Specimens: Midstream/Clean Catch (morning first urine), Timed Urine (discard start void, save 24h on ice, include end void), Catheter Specimen (clamp 15–30 min, aspirate 20–30 mL from port, never from Foley bag; label on container body)."}, {"id": "src-14", "type": "pdf", "badge": "📄 UPLOADED PDF", "title": "Unit7.pdf", "meta": "11 Pages • Role of Nurses in Diagnostic Testing: GI & Viral Hepatitis", "driveUrl": "", "embedUrl": "", "content": "ORIGINAL DECK — UNIT 7 (GI & FECALYSIS):\n• Viral Gastroenteritis (Rotavirus >800,000 infant deaths/yr); Viral Hepatitis A–E (HAV/HEV fecal-oral; HBV/HCV/HDV blood; jaundice, dark cola urine, pale clay stools).\n• Fecalysis: Urinate first, avoid antacids, no toilet tissue in bedpan, sterile container for culture vs clean for routine, wash hands with soap & water, deliver within 1 hour."}, {"id": "src-15", "type": "pdf", "badge": "📄 UPLOADED PDF", "title": "Unit8.docx.pdf", "meta": "7 Pages • Professional Nursing Roles, Bioethics & UN SDGs in IPC", "driveUrl": "", "embedUrl": "", "content": "ORIGINAL HANDOUT — UNIT 8 (IPC, BIOETHICS & SDGs):\n• 5 Roles: Educator, Advocate, Manager/Leader, Researcher/EBP Practitioner, Collaborator/Communicator.\n• 7 Bioethical Principles: Autonomy, Beneficence, Nonmaleficence, Justice, Veracity, Fidelity, Confidentiality.\n• 5 UN SDGs: SDG 3, SDG 6, SDG 10, SDG 11, SDG 17."}]};
+
+// Browser-Only Persistent Save State Engine (localStorage + IndexedDB mirror)
+const STORAGE_KEY = "nursecram_browser_state_v1";
+const defaultState = () => ({
+  xp: 0,
+  completedSteps: [],
+  masteredCards: [],
+  quizCorrect: [],
+  quizAnswered: {},
+  completedRounds: [],
+  viewedSources: [],
+  activeTab: "learn",
+  fcCat: "ALL",
+  fcIdx: 0,
+  quizUnit: "ALL",
+  quizIdx: 0,
+  matchRound: 0,
+  lastSaved: new Date().toISOString()
+});
+
+let state = defaultState();
+
+function mirrorToIndexedDB(payload) {
+  try {
+    if (!window.indexedDB) return;
+    const req = indexedDB.open("NurseCramDB", 1);
+    req.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains("saves")) db.createObjectStore("saves");
+    };
+    req.onsuccess = (e) => {
+      const db = e.target.result;
+      const tx = db.transaction("saves", "readwrite");
+      tx.objectStore("saves").put(payload, STORAGE_KEY);
+    };
+  } catch (err) {}
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      state = Object.assign(defaultState(), JSON.parse(raw));
+    }
+  } catch (e) {}
+}
+
+function saveState() {
+  state.lastSaved = new Date().toISOString();
+  const serialized = JSON.stringify(state);
+  try {
+    localStorage.setItem(STORAGE_KEY, serialized);
+  } catch (e) {}
+  mirrorToIndexedDB(serialized);
+  updateTopStats();
+  const pill = document.getElementById("saveStatusBtn");
+  if (pill) {
+    pill.classList.add("flash");
+    pill.textContent = "💾 Saved!";
+    setTimeout(() => {
+      pill.classList.remove("flash");
+      pill.textContent = "💾 Saved";
+    }, 900);
+  }
+}
+
+function updateTopStats() {
+  const totalSteps = DATA.units.reduce((acc, u) => acc + u.steps.length, 0);
+  const pct = totalSteps ? Math.round((state.completedSteps.length / totalSteps) * 100) : 0;
+  document.getElementById("xpBadge").textContent = "⚡ " + state.xp + " XP";
+  document.getElementById("masteryBadge").textContent = "🎯 " + pct + "%";
+}
+
+// Navigation
+function switchTab(tabName) {
+  state.activeTab = tabName;
+  saveState();
+  document.querySelectorAll(".tab-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.tab === tabName);
+  });
+  document.querySelectorAll(".view").forEach(v => {
+    v.classList.toggle("active", v.id === "view-" + tabName);
+  });
+  if (tabName === "learn") renderLearn();
+  if (tabName === "cards") renderCards();
+  if (tabName === "quiz") renderQuiz();
+  if (tabName === "match") renderMatch();
+  if (tabName === "sources") renderSources();
+}
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+});
+
+// LEARN VIEW
+function renderLearn() {
+  const container = document.getElementById("view-learn");
+  container.innerHTML = "";
+  DATA.units.forEach(unit => {
+    const card = document.createElement("div");
+    card.className = "unit-card";
+    const doneCount = unit.steps.filter(s => state.completedSteps.includes(s.id)).length;
+    card.innerHTML = `
+      <div class="unit-top">
+        <div>
+          <span class="unit-badge" style="background:${unit.accent}">${unit.badge}</span>
+          <div class="unit-title">Unit ${unit.number}: ${unit.title}</div>
+          <div class="unit-sub">${unit.subtitle} • <strong>${doneCount}/${unit.steps.length} Steps</strong></div>
+        </div>
+        <button class="cheat-btn" data-cheat="${unit.id}">⚡ Quick Cheat Sheet</button>
+      </div>
+      <div class="step-path">
+        ${unit.steps.map(step => {
+          const isDone = state.completedSteps.includes(step.id);
+          return `
+            <div class="step-node ${isDone ? "done" : ""}" data-unit="${unit.id}" data-step="${step.id}">
+              <div class="step-left">
+                <div class="step-circle" style="background:${isDone ? "#58cc02" : unit.accent}">${isDone ? "✓" : step.icon}</div>
+                <div>
+                  <div class="step-name">${step.title}</div>
+                  <div class="step-status">${isDone ? "Completed (+20 XP)" : "Tap to start micro-lesson"}</div>
+                </div>
+              </div>
+              <span style="font-weight:900;color:var(--muted);">→</span>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    `;
+    container.appendChild(card);
+  });
+
+  container.querySelectorAll("[data-cheat]").forEach(btn => {
+    btn.addEventListener("click", () => openCheatSheet(btn.dataset.cheat));
+  });
+  container.querySelectorAll("[data-step]").forEach(node => {
+    node.addEventListener("click", () => openStepModal(node.dataset.unit, node.dataset.step));
+  });
+}
+
+function openCheatSheet(unitId) {
+  const unit = DATA.units.find(u => u.id === unitId);
+  if (!unit) return;
+  document.getElementById("cmTitle").textContent = "Unit " + unit.number + ": " + unit.title;
+  document.getElementById("cmList").innerHTML = unit.cheatSheet.map(item => `<li>${item}</li>`).join("");
+  document.getElementById("cheatModal").classList.add("open");
+}
+document.getElementById("closeCheatModal").onclick = () => document.getElementById("cheatModal").classList.remove("open");
+document.getElementById("cmDoneBtn").onclick = () => document.getElementById("cheatModal").classList.remove("open");
+
+function openStepModal(unitId, stepId) {
+  const unit = DATA.units.find(u => u.id === unitId);
+  const step = unit.steps.find(s => s.id === stepId);
+  let phase = "learn"; // "learn" or "check"
+  const modal = document.getElementById("stepModal");
+  const badge = document.getElementById("smBadge");
+  const title = document.getElementById("smTitle");
+  const body = document.getElementById("smBody");
+
+  function renderPhase() {
+    badge.textContent = "Unit " + unit.number + " • " + (phase === "learn" ? "High-Yield Concept" : "Quick Check");
+    title.textContent = step.title;
+    if (phase === "learn") {
+      const slide = step.slides[0];
+      body.innerHTML = `
+        <div style="margin-top:8px;font-weight:800;color:var(--blue-dark);">${slide.title}</div>
+        <ul class="slide-bullets">
+          ${slide.bullets.map(b => `<li>${b}</li>`).join("")}
+        </ul>
+        <div class="reveal-box">
+          <button class="btn" id="revealToggleBtn" style="font-size:0.8rem;">💡 ${slide.revealLabel}</button>
+          <div id="revealContent" style="display:none;margin-top:8px;font-weight:700;">${slide.revealText}</div>
+        </div>
+        <button class="btn btn-primary" id="toCheckBtn" style="width:100%;">Continue to Quick Check →</button>
+      `;
+      document.getElementById("revealToggleBtn").onclick = () => {
+        const rc = document.getElementById("revealContent");
+        rc.style.display = rc.style.display === "none" ? "block" : "none";
+      };
+      document.getElementById("toCheckBtn").onclick = () => {
+        phase = "check";
+        renderPhase();
+      };
+    } else {
+      body.innerHTML = `
+        <div class="quiz-q">${step.question}</div>
+        <div class="opt-list" id="stepOpts">
+          ${step.options.map((opt, idx) => `<button class="opt-btn" data-idx="${idx}">${opt}</button>`).join("")}
+        </div>
+        <div id="stepFeedback" style="display:none;"></div>
+      `;
+      body.querySelectorAll(".opt-btn").forEach(btn => {
+        btn.onclick = () => {
+          const chosen = Number(btn.dataset.idx);
+          const isRight = chosen === step.answer;
+          body.querySelectorAll(".opt-btn").forEach((b, i) => {
+            b.disabled = true;
+            if (i === step.answer) b.classList.add("correct");
+            else if (i === chosen) b.classList.add("wrong");
+          });
+          if (isRight && !state.completedSteps.includes(step.id)) {
+            state.completedSteps.push(step.id);
+            state.xp += 20;
+            saveState();
+            renderLearn();
+          }
+          const fb = document.getElementById("stepFeedback");
+          fb.style.display = "block";
+          fb.className = "rationale-box " + (isRight ? "ok" : "no");
+          fb.innerHTML = `
+            <strong>${isRight ? "🎉 Awesome! +20 XP" : "📌 Review Rationale:"}</strong>
+            <p style="margin-top:4px;">${step.rationale}</p>
+            <button class="btn btn-primary" id="finishStepBtn" style="width:100%;margin-top:12px;">
+              ${isRight ? "Complete Step →" : "Try Another Step →"}
+            </button>
+          `;
+          document.getElementById("finishStepBtn").onclick = () => modal.classList.remove("open");
+        };
+      });
+    }
+  }
+  renderPhase();
+  modal.classList.add("open");
+}
+document.getElementById("closeStepModal").onclick = () => document.getElementById("stepModal").classList.remove("open");
+
+// FLASHCARDS VIEW
+let fcFlipped = false;
+let currentDeck = [];
+
+function initFlashcardFilter() {
+  const sel = document.getElementById("fcFilter");
+  const cats = ["ALL", ...new Set(DATA.flashcards.map(c => c.cat))];
+  sel.innerHTML = cats.map(c => `<option value="${c}">${c === "ALL" ? "All Topics (" + DATA.flashcards.length + " Cards)" : c}</option>`).join("");
+  sel.value = state.fcCat || "ALL";
+  sel.onchange = () => {
+    state.fcCat = sel.value;
+    state.fcIdx = 0;
+    fcFlipped = false;
+    saveState();
+    renderCards();
+  };
+}
+
+function renderCards() {
+  currentDeck = DATA.flashcards
+    .map((c, origIdx) => Object.assign({ origIdx }, c))
+    .filter(c => state.fcCat === "ALL" || c.cat === state.fcCat);
+  if (!currentDeck.length) currentDeck = DATA.flashcards.map((c, origIdx) => Object.assign({ origIdx }, c));
+  if (state.fcIdx >= currentDeck.length) state.fcIdx = 0;
+  const card = currentDeck[state.fcIdx];
+  const box = document.getElementById("flashcardBox");
+  box.classList.toggle("flipped", fcFlipped);
+  document.getElementById("fcCat").textContent = card.cat;
+  const isMastered = state.masteredCards.includes(card.origIdx);
+  document.getElementById("fcMasteredTag").textContent = isMastered ? "✓ Mastered" : "";
+  document.getElementById("fcText").textContent = fcFlipped ? card.back : card.front;
+  document.getElementById("fcHint").textContent = fcFlipped ? "High-Yield Answer (tap to flip back)" : "Tap card to reveal answer ↻";
+  document.getElementById("fcCounter").textContent = (state.fcIdx + 1) + " / " + currentDeck.length + " (" + state.masteredCards.length + " mastered)";
+}
+
+document.getElementById("flashcardBox").onclick = () => { fcFlipped = !fcFlipped; renderCards(); };
+document.getElementById("fcFlipBtn").onclick = () => { fcFlipped = !fcFlipped; renderCards(); };
+document.getElementById("fcPrevBtn").onclick = () => {
+  state.fcIdx = (state.fcIdx - 1 + currentDeck.length) % currentDeck.length;
+  fcFlipped = false;
+  saveState();
+  renderCards();
+};
+document.getElementById("fcNextBtn").onclick = () => {
+  state.fcIdx = (state.fcIdx + 1) % currentDeck.length;
+  fcFlipped = false;
+  saveState();
+  renderCards();
+};
+document.getElementById("fcShuffleBtn").onclick = () => {
+  state.fcIdx = Math.floor(Math.random() * currentDeck.length);
+  fcFlipped = false;
+  saveState();
+  renderCards();
+};
+document.getElementById("fcGotItBtn").onclick = () => {
+  const card = currentDeck[state.fcIdx];
+  if (!state.masteredCards.includes(card.origIdx)) {
+    state.masteredCards.push(card.origIdx);
+    state.xp += 5;
+  }
+  state.fcIdx = (state.fcIdx + 1) % currentDeck.length;
+  fcFlipped = false;
+  saveState();
+  renderCards();
+};
+document.getElementById("fcReviewBtn").onclick = () => {
+  const card = currentDeck[state.fcIdx];
+  state.masteredCards = state.masteredCards.filter(i => i !== card.origIdx);
+  state.fcIdx = (state.fcIdx + 1) % currentDeck.length;
+  fcFlipped = false;
+  saveState();
+  renderCards();
+};
+
+// QUIZ VIEW
+let currentQuizList = [];
+
+function initQuizFilter() {
+  const sel = document.getElementById("quizFilter");
+  const units = ["ALL", ...new Set(DATA.quiz.map(q => q.unit))];
+  sel.innerHTML = units.map(u => `<option value="${u}">${u === "ALL" ? "All 9 Units (" + DATA.quiz.length + " Board Cases)" : u}</option>`).join("");
+  sel.value = state.quizUnit || "ALL";
+  sel.onchange = () => {
+    state.quizUnit = sel.value;
+    state.quizIdx = 0;
+    saveState();
+    renderQuiz();
+  };
+}
+
+function renderQuiz() {
+  currentQuizList = DATA.quiz
+    .map((q, origIdx) => Object.assign({ origIdx }, q))
+    .filter(q => state.quizUnit === "ALL" || q.unit === state.quizUnit);
+  if (!currentQuizList.length) currentQuizList = DATA.quiz.map((q, origIdx) => Object.assign({ origIdx }, q));
+  if (state.quizIdx >= currentQuizList.length) state.quizIdx = 0;
+
+  const item = currentQuizList[state.quizIdx];
+  document.getElementById("quizUnitTag").textContent = item.unit;
+  document.getElementById("quizCounter").textContent = "Case " + (state.quizIdx + 1) + " / " + currentQuizList.length;
+  document.getElementById("quizQuestion").textContent = item.q;
+  const totalAns = Object.keys(state.quizAnswered).length;
+  document.getElementById("quizScoreTag").textContent = "Score: " + state.quizCorrect.length + " / " + totalAns;
+
+  const optsDiv = document.getElementById("quizOptions");
+  const ratDiv = document.getElementById("quizRationale");
+  const prevChoice = state.quizAnswered[item.origIdx];
+
+  optsDiv.innerHTML = item.opts.map((opt, idx) => {
+    let cls = "opt-btn";
+    if (prevChoice !== undefined) {
+      if (idx === item.ans) cls += " correct";
+      else if (idx === prevChoice) cls += " wrong";
+    }
+    return `<button class="${cls}" data-idx="${idx}" ${prevChoice !== undefined ? "disabled" : ""}>${opt}</button>`;
+  }).join("");
+
+  if (prevChoice !== undefined) {
+    const ok = prevChoice === item.ans;
+    ratDiv.style.display = "block";
+    ratDiv.className = "rationale-box " + (ok ? "ok" : "no");
+    ratDiv.innerHTML = `<strong>${ok ? "✓ Correct!" : "✕ Incorrect"}</strong><p style="margin-top:4px;">${item.rat}</p>`;
+  } else {
+    ratDiv.style.display = "none";
+  }
+
+  optsDiv.querySelectorAll(".opt-btn").forEach(btn => {
+    btn.onclick = () => {
+      const chosen = Number(btn.dataset.idx);
+      state.quizAnswered[item.origIdx] = chosen;
+      if (chosen === item.ans && !state.quizCorrect.includes(item.origIdx)) {
+        state.quizCorrect.push(item.origIdx);
+        state.xp += 10;
+      }
+      saveState();
+      renderQuiz();
+    };
+  });
+}
+
+document.getElementById("quizPrevBtn").onclick = () => {
+  state.quizIdx = (state.quizIdx - 1 + currentQuizList.length) % currentQuizList.length;
+  saveState();
+  renderQuiz();
+};
+document.getElementById("quizNextBtn").onclick = () => {
+  state.quizIdx = (state.quizIdx + 1) % currentQuizList.length;
+  saveState();
+  renderQuiz();
+};
+
+// MATCH GAME VIEW
+let selLeft = null;
+let matchedIndices = [];
+let rightOrder = [];
+
+function initMatchRound(rIdx) {
+  state.matchRound = rIdx;
+  selLeft = null;
+  matchedIndices = [];
+  const pairs = DATA.matchRounds[rIdx].pairs;
+  rightOrder = pairs.map((_, i) => i).sort(() => Math.random() - 0.5);
+  saveState();
+  renderMatch();
+}
+
+function renderMatch() {
+  const bar = document.getElementById("matchRoundsBar");
+  bar.innerHTML = DATA.matchRounds.map((r, i) => {
+    const done = state.completedRounds.includes(i);
+    const active = state.matchRound === i;
+    return `<button class="btn ${active ? "btn-blue" : ""}" data-round="${i}">${done ? "✓ " : ""}${r.title}</button>`;
+  }).join("");
+  bar.querySelectorAll("[data-round]").forEach(b => {
+    b.onclick = () => initMatchRound(Number(b.dataset.round));
+  });
+
+  const pairs = DATA.matchRounds[state.matchRound].pairs;
+  if (rightOrder.length !== pairs.length) {
+    rightOrder = pairs.map((_, i) => i).sort(() => Math.random() - 0.5);
+  }
+  document.getElementById("matchProgress").textContent = matchedIndices.length + " / " + pairs.length + " Matched";
+
+  const leftCol = document.getElementById("matchLeftCol");
+  const rightCol = document.getElementById("matchRightCol");
+
+  leftCol.innerHTML = pairs.map((p, idx) => {
+    const isMatched = matchedIndices.includes(idx);
+    const isSel = selLeft === idx;
+    return `<button class="match-tile ${isMatched ? "matched" : ""} ${isSel ? "selected" : ""}" data-lidx="${idx}" ${isMatched ? "disabled" : ""}>${p.left}</button>`;
+  }).join("");
+
+  rightCol.innerHTML = rightOrder.map(origIdx => {
+    const isMatched = matchedIndices.includes(origIdx);
+    return `<button class="match-tile ${isMatched ? "matched" : ""}" data-ridx="${origIdx}" ${isMatched ? "disabled" : ""}>${pairs[origIdx].right}</button>`;
+  }).join("");
+
+  leftCol.querySelectorAll("[data-lidx]").forEach(b => {
+    b.onclick = () => {
+      selLeft = Number(b.dataset.lidx);
+      renderMatch();
+    };
+  });
+
+  rightCol.querySelectorAll("[data-ridx]").forEach(b => {
+    b.onclick = () => {
+      if (selLeft === null) return;
+      const rIdx = Number(b.dataset.ridx);
+      if (selLeft === rIdx) {
+        matchedIndices.push(rIdx);
+        selLeft = null;
+        if (matchedIndices.length === pairs.length && !state.completedRounds.includes(state.matchRound)) {
+          state.completedRounds.push(state.matchRound);
+          state.xp += 25;
+          saveState();
+        }
+        renderMatch();
+      } else {
+        b.classList.add("wrong");
+        setTimeout(() => b.classList.remove("wrong"), 450);
+      }
+    };
+  });
+}
+
+// SOURCES VIEW
+let sourceTypeFilter = "all";
+
+function renderSources() {
+  const query = (document.getElementById("sourceSearch").value || "").toLowerCase();
+  const list = document.getElementById("sourcesList");
+  const filtered = DATA.sources.filter(s => {
+    const typeOk = sourceTypeFilter === "all" || s.type === sourceTypeFilter;
+    const textOk = s.title.toLowerCase().includes(query) || s.meta.toLowerCase().includes(query) || s.content.toLowerCase().includes(query);
+    return typeOk && textOk;
+  });
+
+  list.innerHTML = filtered.map(src => {
+    const isViewed = state.viewedSources.includes(src.id);
+    return `
+      <div class="source-card ${isViewed ? "viewed" : ""}">
+        <div>
+          <span class="fc-tag">${src.badge} ${isViewed ? "• ✓ Reviewed" : ""}</span>
+          <div style="font-weight:900;font-size:0.98rem;margin-top:3px;">${src.title}</div>
+          <div style="font-size:0.82rem;color:var(--muted);">${src.meta}</div>
+        </div>
+        <div class="source-actions">
+          ${src.embedUrl ? `<button class="btn btn-blue" data-embed="${src.id}">${src.type === "video" ? "▶ Watch Here" : "📄 Preview PDF"}</button>` : ""}
+          <button class="btn" data-read="${src.id}">📖 Read Notes</button>
+          ${src.driveUrl ? `<a class="btn" href="${src.driveUrl}" target="_blank" rel="noopener" style="text-decoration:none;">Drive ↗</a>` : ""}
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  list.querySelectorAll("[data-embed]").forEach(btn => {
+    btn.onclick = () => openSourceModal(btn.dataset.embed, "embed");
+  });
+  list.querySelectorAll("[data-read]").forEach(btn => {
+    btn.onclick = () => openSourceModal(btn.dataset.read, "text");
+  });
+}
+
+document.querySelectorAll(".src-filter").forEach(btn => {
+  btn.onclick = () => {
+    sourceTypeFilter = btn.dataset.stype;
+    document.querySelectorAll(".src-filter").forEach(b => b.classList.remove("btn-blue"));
+    btn.classList.add("btn-blue");
+    renderSources();
+  };
+});
+document.getElementById("sourceSearch").oninput = renderSources;
+
+function openSourceModal(srcId, mode) {
+  const src = DATA.sources.find(s => s.id === srcId);
+  if (!src) return;
+  if (!state.viewedSources.includes(src.id)) {
+    state.viewedSources.push(src.id);
+    state.xp += 10;
+    saveState();
+    renderSources();
+  }
+  document.getElementById("srcModalBadge").textContent = src.badge;
+  document.getElementById("srcModalTitle").textContent = src.title;
+  const actions = document.getElementById("srcModalActions");
+  const body = document.getElementById("srcModalBody");
+
+  actions.innerHTML = `
+    ${src.embedUrl ? `<button class="btn ${mode === "embed" ? "btn-blue" : ""}" id="modalEmbedBtn">${src.type === "video" ? "▶ Embedded Video" : "📄 Embedded PDF"}</button>` : ""}
+    <button class="btn ${mode === "text" ? "btn-blue" : ""}" id="modalTextBtn">📖 Full Original Notes</button>
+    ${src.driveUrl ? `<a class="btn" href="${src.driveUrl}" target="_blank" rel="noopener" style="text-decoration:none;">Open in Google Drive ↗</a>` : ""}
+  `;
+
+  if (mode === "embed" && src.embedUrl) {
+    body.innerHTML = `<iframe class="embed-frame" src="${src.embedUrl}" allow="autoplay" allowfullscreen></iframe>`;
+  } else {
+    body.innerHTML = `<pre class="source-text">${src.content}</pre>`;
+  }
+
+  const eb = document.getElementById("modalEmbedBtn");
+  if (eb) eb.onclick = () => openSourceModal(srcId, "embed");
+  document.getElementById("modalTextBtn").onclick = () => openSourceModal(srcId, "text");
+  document.getElementById("sourceModal").classList.add("open");
+}
+document.getElementById("closeSourceModal").onclick = () => {
+  document.getElementById("sourceModal").classList.remove("open");
+  document.getElementById("srcModalBody").innerHTML = "";
+};
+
+// SAVE STATE MANAGER MODAL
+let resetConfirm = false;
+document.getElementById("saveStatusBtn").onclick = () => {
+  resetConfirm = false;
+  document.getElementById("resetSaveBtn").textContent = "🗑️ Reset Progress";
+  const totalSteps = DATA.units.reduce((a, u) => a + u.steps.length, 0);
+  document.getElementById("saveStatsSummary").innerHTML = `
+    <div>⚡ Total XP: <strong>${state.xp} XP</strong></div>
+    <div>📚 Steps Completed: <strong>${state.completedSteps.length} / ${totalSteps}</strong></div>
+    <div>🃏 Flashcards Mastered: <strong>${state.masteredCards.length} / ${DATA.flashcards.length}</strong></div>
+    <div>🩺 Board Cases Correct: <strong>${state.quizCorrect.length} / ${DATA.quiz.length}</strong></div>
+    <div>🎯 Speed Match Rounds: <strong>${state.completedRounds.length} / ${DATA.matchRounds.length}</strong></div>
+    <div>📂 Sources Reviewed: <strong>${state.viewedSources.length} / ${DATA.sources.length}</strong></div>
+    <div style="margin-top:6px;font-size:0.78rem;color:var(--muted);">Last saved: ${new Date(state.lastSaved).toLocaleString()}</div>
+  `;
+  document.getElementById("saveModal").classList.add("open");
+};
+document.getElementById("closeSaveModal").onclick = () => document.getElementById("saveModal").classList.remove("open");
+
+document.getElementById("exportSaveBtn").onclick = () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "nursecram-save-backup.json";
+  a.click();
+  URL.revokeObjectURL(url);
+};
+
+document.getElementById("importSaveInput").onchange = (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const imported = JSON.parse(ev.target.result);
+      state = Object.assign(defaultState(), imported);
+      saveState();
+      switchTab(state.activeTab || "learn");
+      document.getElementById("saveModal").classList.remove("open");
+    } catch (err) {}
+  };
+  reader.readAsText(file);
+};
+
+document.getElementById("resetSaveBtn").onclick = () => {
+  if (!resetConfirm) {
+    resetConfirm = true;
+    document.getElementById("resetSaveBtn").textContent = "⚠️ Click Again to Confirm Reset";
+    return;
+  }
+  state = defaultState();
+  saveState();
+  switchTab("learn");
+  document.getElementById("saveModal").classList.remove("open");
+};
+
+// Keyboard shortcut for Flashcards
+document.addEventListener("keydown", (e) => {
+  if (state.activeTab === "cards" && e.code === "Space" && document.activeElement.tagName !== "INPUT") {
+    e.preventDefault();
+    fcFlipped = !fcFlipped;
+    renderCards();
+  }
+});
+
+// Boot
+loadState();
+initFlashcardFilter();
+initQuizFilter();
+updateTopStats();
+switchTab(state.activeTab || "learn");
+</script>
+</body>
+</html>
